@@ -11,5 +11,6 @@
 <label class="label">Password</label><input class="field" type="password" name="password" required minlength="12">
 <label class="label">Confirm password</label><input class="field" type="password" name="password_confirmation" required minlength="12">
 @error('password')<p class="error">{{ $message }}</p>@enderror
+<label style="display:flex;gap:9px;align-items:flex-start;margin:16px 0;font-size:12px;color:var(--muted)"><input type="checkbox" name="marketing_opt_in" value="1" @checked(old('marketing_opt_in')) style="margin-top:3px"> I agree to receive product updates, offers and service announcements by email. I can unsubscribe anytime.</label>
 <button class="btn" type="submit">Create account</button></form></div>
 @endsection
