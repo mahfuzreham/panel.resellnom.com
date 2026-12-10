@@ -5,7 +5,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 ## Independence
 - Own application and database; no WHMCS API, database, hooks or runtime dependency.
 - Laravel authentication, Eloquent models, Blade UI, migrations and queues.
-- A provider-neutral payment gateway contract and registry are implemented; concrete payment, hosting-panel, registrar and server-provider adapters remain to be added.
+- ShurjoPay REST adapter with sandbox/live endpoints, encrypted merchant settings, checkout redirect, return handler, IPN and server-side verification flow.
 - Admin-managed SMTP, integrations and future installable addons.
 
 ## Technology
@@ -32,4 +32,4 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. The current payment workflow is manual verification only; bKash/Nagad/SSLCommerz integrations remain outstanding. ShurjoPay source integration is implemented but has not yet passed sandbox testing or a live transaction. Do not enable production collection until sandbox verification is complete. Recurring billing, automatic hosting/domain/VPS provisioning, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
+This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay source integration is implemented but has not yet passed sandbox testing or a live transaction; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, automatic hosting/domain/VPS provisioning, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
