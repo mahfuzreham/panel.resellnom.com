@@ -10,6 +10,9 @@ Branch: `release-1`
 - Client profile with account details, recent orders, invoices and services.
 - Client account status update with server-side role checks.
 - Client navigation in the WHMCS-inspired administration sidebar.
+- Classic WHMCS/Bolt-inspired administration skin: blue topbar, charcoal navigation, compact colored KPI tiles and right-side shortcuts/system information.
+- Dashboard widgets for live BDT payment totals, pending payments/orders, overdue invoices, provisioning attention and client totals.
+- Responsive dashboard layout for tablet and mobile. Unsupported scheduler and staff-presence data are labelled as not configured rather than shown as fabricated values.
 
 ## Existing platform foundation
 - Authentication and client registration.
