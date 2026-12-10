@@ -26,6 +26,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
     Route::get('/payments', [PaymentReviewController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{submission}/proof', [PaymentReviewController::class, 'downloadProof'])->name('payments.proof');
     Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
