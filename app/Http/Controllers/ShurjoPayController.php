@@ -28,6 +28,11 @@ class ShurjoPayController extends Controller
             abort_unless(in_array($locked->status, ['unpaid', 'partially_paid', 'overdue'], true), 422);
             $remaining = bcsub((string) $locked->total, (string) $locked->paid_total, 2);
             abort_if(bccomp($remaining, '0.00', 2) <= 0, 422, 'This invoice has no outstanding balance.');
+            abort_if(
+                Transaction::where('invoice_id', $locked->id)->where('status', 'pending')->exists(),
+                422,
+                'A payment is already awaiting verification for this invoice.'
+            );
 
             return Transaction::create([
                 'user_id' => $request->user()->id,
@@ -135,7 +140,9 @@ class ShurjoPayController extends Controller
             $result = $this->verifyAndApply($request, $gateways);
             return redirect()->route('dashboard')->with('status', $result['successful']
                 ? 'ShurjoPay payment verified successfully.'
-                : 'ShurjoPay reports that this payment was not successful.');
+                : ($result['transaction']->fresh()->status === 'pending'
+                    ? 'ShurjoPay payment is still being processed. Billing will update the invoice after verification.'
+                    : 'ShurjoPay reports that this payment was not successful.'));
         } catch (Throwable $exception) {
             report($exception);
             return redirect()->route('dashboard')->withErrors([
@@ -147,7 +154,10 @@ class ShurjoPayController extends Controller
     public function ipn(Request $request, GatewayManager $gateways): Response
     {
         try {
-            $this->verifyAndApply($request, $gateways);
+            $result = $this->verifyAndApply($request, $gateways);
+            if (! $result['successful'] && $result['transaction']->fresh()->status === 'pending') {
+                return response('Verification pending', 503);
+            }
             return response('OK', 200);
         } catch (Throwable $exception) {
             report($exception);
