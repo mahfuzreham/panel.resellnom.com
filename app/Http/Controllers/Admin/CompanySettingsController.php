@@ -85,7 +85,7 @@ class CompanySettingsController extends Controller
 
     public static function applyMailConfig(): void
     {
-        $values = PlatformSetting::whereIn('key',['mail.host','mail.port','mail.encryption','mail.username','mail.password','mail.from_address','mail.from_name'])->pluck('value','key')->all();
+        $values = PlatformSetting::whereIn('key',['mail.host','mail.port','mail.encryption','mail.username','mail.password','mail.from_address','mail.from_name','company.email','company.name'])->pluck('value','key')->all();
         $password = '';
         try { $password = !empty($values['mail.password']) ? Crypt::decryptString($values['mail.password']) : ''; } catch (Throwable) {}
         config([
@@ -93,7 +93,7 @@ class CompanySettingsController extends Controller
             'mail.mailers.smtp.transport'=>'smtp',
             'mail.mailers.smtp.host'=>$values['mail.host'] ?? '',
             'mail.mailers.smtp.port'=>(int)($values['mail.port'] ?? 587),
-            'mail.mailers.smtp.scheme'=>($values['mail.encryption'] ?? 'tls') === 'none' ? null : ($values['mail.encryption'] ?? 'tls'),
+            'mail.mailers.smtp.scheme'=>($values['mail.encryption'] ?? 'tls') === 'ssl' ? 'smtps' : null,
             'mail.mailers.smtp.username'=>$values['mail.username'] ?? null,
             'mail.mailers.smtp.password'=>$password,
             'mail.from.address'=>$values['mail.from_address'] ?? ($values['company.email'] ?? config('mail.from.address')),
