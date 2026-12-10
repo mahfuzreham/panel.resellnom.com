@@ -13,6 +13,9 @@ class WhmApiClient
         if ($server->panel_type !== 'cpanel') {
             throw new RuntimeException('This server is not configured for cPanel/WHM.');
         }
+        if ($server->status !== 'active') {
+            throw new RuntimeException('The selected WHM server is not active.');
+        }
     }
 
     private function request(string $function, array $params = [], string $method = 'GET'): array
@@ -29,15 +32,15 @@ class WhmApiClient
                 'Authorization' => 'whm '.$this->server->username.':'.$token,
                 'Accept' => 'application/json',
             ])
-            ->timeout(20);
+            ->timeout(25);
         $url = 'https://'.$host.':'.$this->server->port.'/json-api/'.$function.'?api.version=1';
-        // Account passwords must be sent in the HTTPS request body, never in the URL/query string.
+        // Never put cPanel account passwords in the URL or query string.
         $response = strtoupper($method) === 'POST'
             ? $client->asForm()->post($url, $params)
             : $client->get($url, $params);
 
         if (! $response->successful()) {
-            throw new RuntimeException('WHM API HTTP '.$response->status().': '.$response->body());
+            throw new RuntimeException('WHM API HTTP '.$response->status().'.');
         }
 
         $payload = $response->json();
@@ -56,10 +59,32 @@ class WhmApiClient
     public function testConnection(): array
     {
         $payload = $this->request('version');
+
         return [
             'version' => (string) data_get($payload, 'version', 'Connected'),
             'hostname' => $this->server->hostname,
         ];
+    }
+
+    public function findAccountByDomain(string $domain): ?array
+    {
+        $payload = $this->request('listaccts', [
+            'searchtype' => 'domain',
+            'search' => $domain,
+        ]);
+
+        $accounts = data_get($payload, 'data.acct', []);
+        if (! is_array($accounts)) {
+            return null;
+        }
+
+        foreach ($accounts as $account) {
+            if (is_array($account) && strtolower((string) ($account['domain'] ?? '')) === strtolower($domain)) {
+                return $account;
+            }
+        }
+
+        return null;
     }
 
     public function createAccount(array $account): array

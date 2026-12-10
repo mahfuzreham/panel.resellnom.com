@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Payments\GatewayManager;
+use App\Services\Provisioning\PaidInvoiceProvisioner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,7 +22,7 @@ class ShurjoPayController extends Controller
         abort_unless($invoice->user_id === $request->user()->id, 404);
         abort_unless($paymentMethod->adapter === 'shurjopay' && $paymentMethod->status === 'active', 404);
         abort_unless(in_array($invoice->currency, ['BDT', 'USD'], true), 422, 'ShurjoPay supports BDT and USD invoices only.');
-        $data = $request->validate(['phone' => ['required','string','max:40']]);
+        $data = $request->validate(['phone' => ['required', 'string', 'max:40']]);
 
         $transaction = DB::transaction(function () use ($request, $invoice, $paymentMethod, $data): Transaction {
             $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
@@ -62,6 +63,7 @@ class ShurjoPayController extends Controller
         } catch (Throwable $exception) {
             report($exception);
             $transaction->update(['status' => 'failed', 'notes' => 'Checkout initialization failed.']);
+
             return redirect()->route('payments.create', $invoice)->withErrors([
                 'payment' => 'ShurjoPay checkout could not be started. Please try again or contact billing support.',
             ]);
@@ -73,7 +75,7 @@ class ShurjoPayController extends Controller
      *
      * @return array{transaction: Transaction, successful: bool, already_completed: bool}
      */
-    private function verifyAndApply(Request $request, GatewayManager $gateways): array
+    private function verifyAndApply(Request $request, GatewayManager $gateways, PaidInvoiceProvisioner $provisioner): array
     {
         $providerOrderId = $request->input('order_id', $request->query('order_id'));
         if (! is_string($providerOrderId) || $providerOrderId === '' || strlen($providerOrderId) > 190) {
@@ -90,6 +92,8 @@ class ShurjoPayController extends Controller
         }
 
         if ($transaction->status === 'completed') {
+            $provisioner->dispatchIfPaid((int) $transaction->invoice_id);
+
             return ['transaction' => $transaction, 'successful' => true, 'already_completed' => true];
         }
 
@@ -111,6 +115,7 @@ class ShurjoPayController extends Controller
                     $locked->verified_at = now();
                     $locked->save();
                 }
+
                 return;
             }
 
@@ -131,13 +136,22 @@ class ShurjoPayController extends Controller
             $locked->save();
         });
 
-        return ['transaction' => $transaction->fresh(['invoice']), 'successful' => $verified->successful, 'already_completed' => false];
+        if ($verified->successful) {
+            $provisioner->dispatchIfPaid((int) $transaction->invoice_id);
+        }
+
+        return [
+            'transaction' => $transaction->fresh(['invoice']),
+            'successful' => $verified->successful,
+            'already_completed' => false,
+        ];
     }
 
-    public function callback(Request $request, GatewayManager $gateways): RedirectResponse
+    public function callback(Request $request, GatewayManager $gateways, PaidInvoiceProvisioner $provisioner): RedirectResponse
     {
         try {
-            $result = $this->verifyAndApply($request, $gateways);
+            $result = $this->verifyAndApply($request, $gateways, $provisioner);
+
             return redirect()->route('dashboard')->with('status', $result['successful']
                 ? 'ShurjoPay payment verified successfully.'
                 : ($result['transaction']->fresh()->status === 'pending'
@@ -145,22 +159,25 @@ class ShurjoPayController extends Controller
                     : 'ShurjoPay reports that this payment was not successful.'));
         } catch (Throwable $exception) {
             report($exception);
+
             return redirect()->route('dashboard')->withErrors([
                 'payment' => 'We could not verify this payment yet. Please contact billing support before retrying.',
             ]);
         }
     }
 
-    public function ipn(Request $request, GatewayManager $gateways): Response
+    public function ipn(Request $request, GatewayManager $gateways, PaidInvoiceProvisioner $provisioner): Response
     {
         try {
-            $result = $this->verifyAndApply($request, $gateways);
+            $result = $this->verifyAndApply($request, $gateways, $provisioner);
             if (! $result['successful'] && $result['transaction']->fresh()->status === 'pending') {
                 return response('Verification pending', 503);
             }
+
             return response('OK', 200);
         } catch (Throwable $exception) {
             report($exception);
+
             return response('Verification pending', 503);
         }
     }
