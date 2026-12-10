@@ -1,14 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Artisan;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Hash;
-use Illuminate\\Support\\Str;
-use Illuminate\\View\\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 use Throwable;
 
 class InstallerController extends Controller
@@ -81,7 +79,7 @@ class InstallerController extends Controller
             $line = $name.'='.$this->envValue($value);
             $pattern = '/^'.preg_quote($name, '/').'=.*/m';
             if (preg_match($pattern, $env)) {
-                $env = preg_replace($pattern, str_replace('\\', '\\\\', $line), $env, 1);
+                $env = preg_replace($pattern, str_replace('\', '\\', $line), $env, 1);
             } else {
                 $env .= PHP_EOL.$line;
             }
@@ -117,30 +115,30 @@ class InstallerController extends Controller
 
             $hasMigrations = DB::connection('mysql')->getSchemaBuilder()->hasTable('migrations');
             if ($hasMigrations && DB::connection('mysql')->table('migrations')->exists()) {
-                throw new \\RuntimeException('This database already contains Laravel migrations. Use a new empty database for a fresh installation.');
+                throw new \RuntimeException('This database already contains Laravel migrations. Use a new empty database for a fresh installation.');
             }
 
             $exit = Artisan::call('migrate', ['--force' => true]);
             if ($exit !== 0) {
-                throw new \\RuntimeException('Database migrations failed: '.trim(Artisan::output()));
+                throw new \RuntimeException('Database migrations failed: '.trim(Artisan::output()));
             }
 
             $exit = Artisan::call('db:seed', ['--force' => true]);
             if ($exit !== 0) {
-                throw new \\RuntimeException('Database seeding failed: '.trim(Artisan::output()));
+                throw new \RuntimeException('Database seeding failed: '.trim(Artisan::output()));
             }
 
             $admin = DB::table('users')->where('email', strtolower($data['admin_email']))->first();
             if (! $admin) {
-                throw new \\RuntimeException('The administrator account could not be created.');
+                throw new \RuntimeException('The administrator account could not be created.');
             }
 
             $lockDir = storage_path('app');
             if (! is_dir($lockDir) && ! mkdir($lockDir, 0750, true) && ! is_dir($lockDir)) {
-                throw new \\RuntimeException('Unable to create the installer lock directory.');
+                throw new \RuntimeException('Unable to create the installer lock directory.');
             }
             if (file_put_contents($lockDir.'/installed.lock', now()->toIso8601String(), LOCK_EX) === false) {
-                throw new \\RuntimeException('Installation completed but the installer lock could not be written. Lock the installer manually before going live.');
+                throw new \RuntimeException('Installation completed but the installer lock could not be written. Lock the installer manually before going live.');
             }
 
             return redirect()->route('login')->with('status', 'Installation completed. Sign in with the administrator account you created.');
@@ -163,6 +161,6 @@ class InstallerController extends Controller
 
     private function envValue(string $value): string
     {
-        return '"'.str_replace(["\\\\", '"', "\\$"], ["\\\\\\\\", '\\"', '\\\\$'], $value).'"';
+        return '"'.str_replace(["\\", '"', "\$"], ["\\\\", '\"', '\\$'], $value).'"';
     }
 }
