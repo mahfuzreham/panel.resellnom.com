@@ -40,3 +40,10 @@ See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for t
 
 ## Development status
 This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI and production hardening remain outstanding.
+
+
+## Release identity
+- Current development release: **RN 1.0.1**.
+- Release notes: [docs/RELEASE_NOTES_RN_1.0.1.md](docs/RELEASE_NOTES_RN_1.0.1.md).
+- WHMCS feature roadmap: [docs/WHMCS_FEATURE_PARITY.md](docs/WHMCS_FEATURE_PARITY.md).
+- RN 1.0.1 adds admin client search, client profile, order/invoice/service overview and account status management. This is a staged development release, not full WHMCS feature parity.
