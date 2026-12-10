@@ -25,7 +25,8 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Manual payment method management for admin/staff billing operations (admin-only writes).
 - Customer manual payment submission with transaction reference and optional private proof upload.
 - Admin-only payment approval/rejection with invoice paid-balance reconciliation.
-- Encrypted model casts for service credentials and payment-method credentials.\n- ShurjoPay checkout and server-side verification flow (sandbox-ready source; live credentials not enabled).
+- Encrypted model casts for service credentials and payment-method credentials.
+- ShurjoPay checkout and server-side verification flow (sandbox-ready source; live credentials not enabled).
 - Laravel deployment/setup guide.
 
 ## Setup
