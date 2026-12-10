@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\PaymentMethod;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\View\\View;
+use App\Http\Controllers\Controller;
+use App\Models\PaymentMethod;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class PaymentMethodController extends Controller
 {
@@ -26,31 +26,52 @@ class PaymentMethodController extends Controller
     {
         $this->authorizeAdmin($request);
         $data = $request->validate([
+            'adapter' => ['required','in:manual,shurjopay'],
             'name' => ['required','string','max:150'],
             'instructions' => ['nullable','string','max:5000'],
-            'currencies' => ['nullable','string','max:500'],
+            'currencies' => ['required','string','max:30'],
             'sort_order' => ['nullable','integer','min:0','max:100000'],
             'status' => ['required','in:active,disabled'],
+            'credentials.username' => ['required_if:adapter,shurjopay','nullable','string','max:150'],
+            'credentials.password' => ['required_if:adapter,shurjopay','nullable','string','max:500'],
+            'credentials.prefix' => ['required_if:adapter,shurjopay','nullable','string','max:5','regex:/^[A-Za-z0-9]+$/'],
+            'credentials.environment' => ['required_if:adapter,shurjopay','nullable','in:sandbox,live'],
+            'credentials.customer_address' => ['nullable','string','max:255'],
+            'credentials.customer_city' => ['nullable','string','max:100'],
+            'credentials.customer_post_code' => ['nullable','string','max:30'],
         ]);
-        $currencies = collect(explode(',', strtoupper($data['currencies'] ?? 'BDT')))
-            ->map(fn ($code) => trim($code))
-            ->filter()
-            ->unique()
-            ->values();
+
+        $currencies = collect(explode(',', strtoupper($data['currencies'])))
+            ->map(fn ($code) => trim($code))->filter()->unique()->values();
+
         foreach ($currencies as $code) {
             abort_unless(preg_match('/^[A-Z]{3}$/', $code) === 1, 422, 'Currency codes must be three uppercase letters.');
+            if ($data['adapter'] === 'shurjopay') {
+                abort_unless(in_array($code, ['BDT','USD'], true), 422, 'ShurjoPay supports BDT and USD only.');
+            }
         }
+
+        $credentials = $data['adapter'] === 'shurjopay' ? [
+            'username' => $data['credentials']['username'],
+            'password' => $data['credentials']['password'],
+            'prefix' => $data['credentials']['prefix'],
+            'environment' => $data['credentials']['environment'],
+            'customer_address' => $data['credentials']['customer_address'] ?? 'Bangladesh',
+            'customer_city' => $data['credentials']['customer_city'] ?? 'Dhaka',
+            'customer_post_code' => $data['credentials']['customer_post_code'] ?? '1200',
+        ] : null;
 
         PaymentMethod::create([
             'name' => $data['name'],
-            'adapter' => 'manual',
-            'instructions' => $data['instructions'] ?? null,
+            'adapter' => $data['adapter'],
+            'instructions' => $data['adapter'] === 'manual' ? ($data['instructions'] ?? null) : null,
+            'credentials' => $credentials,
             'currencies' => $currencies->all(),
             'status' => $data['status'],
             'sort_order' => $data['sort_order'] ?? 0,
         ]);
 
-        return redirect()->route('admin.payment-methods.index')->with('status', 'Manual payment method saved.');
+        return redirect()->route('admin.payment-methods.index')->with('status', 'Payment method saved. Gateway secrets are encrypted at rest.');
     }
 
     public function toggle(Request $request, PaymentMethod $paymentMethod): RedirectResponse
