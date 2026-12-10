@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\CurrencyManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,7 @@ class AuthController extends Controller
             'name'=>['required','string','max:150'],
             'email'=>['required','email','max:255','unique:users,email'],
             'password'=>['required','confirmed','min:12'],
+            'country_code'=>['required','string','size:2'],
         ]);
         $user = User::create([
             'name'=>$data['name'],
@@ -38,7 +40,8 @@ class AuthController extends Controller
             'password'=>Hash::make($data['password']),
             'role'=>'client',
             'status'=>'active',
-            'currency'=>'BDT',
+            'country_code'=>strtoupper($data['country_code']),
+            'currency'=>app(CurrencyManager::class)->forCountry($data['country_code']),
         ]);
         Auth::login($user);
         $request->session()->regenerate();
