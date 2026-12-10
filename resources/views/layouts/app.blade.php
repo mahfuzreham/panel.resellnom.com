@@ -10,31 +10,75 @@
 *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-size:14px;line-height:1.55}a{color:var(--brand);text-underline-offset:3px}button,input,select,textarea{font:inherit}.top{position:sticky;top:0;z-index:20;background:#101a2b;color:#fff;padding:0 max(20px,calc((100% - 1180px)/2));min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 4px 18px #0f172a18}.brand{font-size:22px;font-weight:900;letter-spacing:-.7px;color:#fff;text-decoration:none;white-space:nowrap}.brand span{color:#60a5fa}.nav{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.nav a,.nav button{color:#dbeafe;text-decoration:none;background:transparent;border:0;border-radius:8px;padding:9px 11px;font:inherit;font-weight:650;cursor:pointer}.nav a:hover,.nav button:hover{background:#ffffff14;color:#fff}.nav form{margin:0}.theme-toggle{border:1px solid #ffffff35!important}.wrap,.container{width:min(1180px,100%);margin:30px auto;padding:0 20px}.container{max-width:1180px}.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:21px;box-shadow:var(--shadow);color:var(--text)}.grid,.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:17px}.muted,.text-secondary{color:var(--muted)!important}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;background:var(--brand);color:white!important;text-decoration:none;border:1px solid var(--brand);padding:9px 15px;border-radius:9px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.btn:hover{background:var(--brand-dark);border-color:var(--brand-dark)}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}.btn-light,.btn-outline-primary,.btn-outline-secondary{background:var(--soft);color:var(--brand)!important;border-color:var(--border)}.btn-light:hover,.btn-outline-primary:hover,.btn-outline-secondary:hover{background:var(--brand);color:white!important}.btn-success{background:#15803d;border-color:#15803d}.btn-outline-danger{background:transparent;color:var(--danger)!important;border-color:#ef444455}.btn-sm{min-height:32px;padding:6px 10px;font-size:12px}.field,.form-control,.form-select{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}.field:focus,.form-control:focus,.form-select:focus{border-color:var(--brand);outline:3px solid #3b82f620}.label,.form-label{display:block;font-size:13px;font-weight:750;margin:14px 0 6px;color:var(--text)}textarea.field,textarea.form-control{min-height:90px;resize:vertical}.alert{padding:12px 15px;border-radius:10px;background:#dcfce7;color:#166534;margin:14px 0;border:1px solid #bbf7d0}.alert-info{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}.alert-warning{background:#fffbeb;color:#92400e;border-color:#fde68a}.alert-danger{background:#fef2f2;color:#991b1b;border-color:#fecaca}.error{color:var(--danger);font-size:13px}.table-responsive{width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:12px}.table{width:100%;border-collapse:collapse;text-align:left;color:var(--text);margin:0}.table th,.table td{padding:12px 13px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:normal}.table thead th{font-size:11px;text-transform:uppercase;letter-spacing:.055em;color:var(--muted);background:var(--surface-2);font-weight:800}.table tbody tr:last-child td{border-bottom:0}.table tbody tr:hover{background:var(--surface-2)}table{max-width:100%}h1,h2,h3{letter-spacing:-.035em;line-height:1.2;margin-top:0;color:var(--text)}h1{font-size:clamp(25px,4vw,32px);margin-bottom:8px}h2{font-size:20px;margin-bottom:12px}h3,.h3{font-size:22px}.h5{font-size:17px}.small,small{font-size:12px}.mb-0{margin-bottom:0}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:16px}.mt-2{margin-top:8px}.mt-3{margin-top:16px}.mt-4{margin-top:24px}.py-4{padding-top:24px;padding-bottom:24px}.p-3{padding:16px}.p-3.border{border:1px solid var(--border);border-radius:12px}.rounded{border-radius:10px}.border{border:1px solid var(--border)}.d-none{display:none!important}.d-flex{display:flex}.flex-column{flex-direction:column}.gap-1{gap:5px}.gap-3{gap:16px}.align-middle td,.align-middle th{vertical-align:middle}.text-center{text-align:center}.text-secondary{color:var(--muted)}.form-label{margin-top:0}.card-body{padding:20px;display:flex;flex-direction:column;gap:12px}.row{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}.g-4{gap:22px}.gateway-form{display:flex;flex-direction:column;gap:13px}.gateway-form h2{margin-bottom:0}.review-form{display:flex;flex-direction:column;gap:7px;min-width:150px}.status{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:11px;font-weight:800;text-transform:capitalize;white-space:nowrap}.status-active,.status-approved,.status-paid{background:#dcfce7;color:#166534;border-color:#bbf7d0}.status-pending,.status-provisioning,.status-unpaid,.status-partially_paid{background:#fef3c7;color:#92400e;border-color:#fde68a}.status-failed,.status-provision_failed,.status-rejected,.status-overdue{background:#fee2e2;color:#991b1b;border-color:#fecaca}.container.py-4{padding-top:24px;padding-bottom:24px}.pagination{display:flex;gap:6px;list-style:none;padding:14px 0;margin:0;flex-wrap:wrap}.pagination a,.pagination span{display:block;padding:7px 11px;border:1px solid var(--border);border-radius:8px;text-decoration:none;background:var(--surface);color:var(--text)}.pagination .active span{background:var(--brand);color:white;border-color:var(--brand)}hr{border:0;border-top:1px solid var(--border)}details summary{color:var(--brand)}input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}.stack{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media(max-width:760px){.row{grid-template-columns:1fr}.top{position:static;align-items:flex-start;padding:14px 16px;flex-direction:column;gap:8px}.nav{justify-content:flex-start;width:100%;gap:3px}.nav a,.nav button{padding:8px}.wrap,.container{margin:20px auto;padding:0 14px}.card{padding:17px}.grid,.row{grid-template-columns:1fr}.table th,.table td{padding:10px;font-size:12px}.btn{min-height:38px}.nav form{display:inline-flex}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* WHMCS-inspired administration shell */
+.admin-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr);background:var(--bg)}
+.admin-sidebar{background:#111b2d;color:#dbe5f4;min-height:100vh;padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.admin-logo{display:flex;align-items:center;gap:10px;padding:2px 10px 24px;color:#fff;text-decoration:none;font-size:21px;font-weight:900;letter-spacing:-.6px}
+.admin-logo-mark{width:34px;height:34px;border-radius:10px;background:#2563eb;display:grid;place-items:center;color:white;font-size:17px}
+.admin-side-label{padding:17px 11px 7px;color:#7f91aa;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.admin-nav{display:flex;flex-direction:column;gap:4px}.admin-nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:#bdcbe0;text-decoration:none;font-weight:650;font-size:13px;transition:.15s}.admin-nav a:hover,.admin-nav a.active{background:#233653;color:#fff}.admin-nav a.active{box-shadow:inset 3px 0 #60a5fa}.admin-nav .nav-icon{width:19px;text-align:center;font-size:15px}
+.admin-main{min-width:0}.admin-topbar{height:68px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:16px;position:sticky;top:0;z-index:15}.admin-topbar-title{font-weight:750;font-size:14px}.admin-topbar-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}.admin-content{max-width:1500px;margin:0 auto;padding:28px}.admin-content .card{box-shadow:0 2px 8px rgba(15,23,42,.035)}.admin-page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}.admin-page-heading p{margin:5px 0 0;color:var(--muted)}.admin-mobile-menu{display:none;background:transparent;border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text)}
+.admin-content .table-responsive{background:var(--surface)}.admin-content .table th{white-space:nowrap}.admin-content .table td{font-size:13px}.admin-content .form-control,.admin-content .form-select,.admin-content .field{background:var(--surface)}
+@media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:fixed;left:-270px;top:0;width:250px;z-index:40;transition:left .2s;box-shadow:12px 0 35px #0003}.admin-shell.sidebar-open .admin-sidebar{left:0}.admin-mobile-menu{display:inline-flex}.admin-topbar{padding:0 16px}.admin-content{padding:20px 14px}}
+@media(max-width:520px){.admin-topbar-meta .admin-user-label{display:none}.admin-content{padding-top:16px}}
 </style>
 </head>
 <body>
-<header class="top">
-<a class="brand" href="{{ auth()->check() ? route('dashboard') : route('products.index') }}">Resell<span>Nom</span></a>
-<nav class="nav" aria-label="Main navigation">
-<a href="{{ route('products.index') }}">Services</a>
-@auth
-<a href="{{ route('dashboard') }}">Dashboard</a>
-@if(in_array(auth()->user()->role, ['admin','staff'], true))
-<a href="{{ route('admin.products.index') }}">Products</a><a href="{{ route('admin.servers.index') }}">Servers</a><a href="{{ route('admin.payments.index') }}">Payments</a><a href="{{ route('admin.payment-methods.index') }}">Gateways</a>
-@endif
-<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button>
-<form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
+@php($isAdminLayout = auth()->check() && in_array(auth()->user()->role, ['admin','staff'], true))
+@if($isAdminLayout)
+<div class="admin-shell" id="admin-shell">
+ <aside class="admin-sidebar" aria-label="Administration navigation">
+  <a class="admin-logo" href="{{ route('dashboard') }}"><span class="admin-logo-mark">R</span><span>ResellNom</span></a>
+  <div class="admin-side-label">Workspace</div>
+  <nav class="admin-nav">
+   <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="nav-icon">▦</span> Overview</a>
+  </nav>
+  <div class="admin-side-label">Billing & commerce</div>
+  <nav class="admin-nav">
+   <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><span class="nav-icon">▣</span> Products & services</a>
+   <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}"><span class="nav-icon">⇄</span> Payment review</a>
+   <a href="{{ route('admin.payment-methods.index') }}" class="{{ request()->routeIs('admin.payment-methods.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Payment gateways</a>
+  </nav>
+  <div class="admin-side-label">Infrastructure</div>
+  <nav class="admin-nav">
+   <a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Servers</a>
+  </nav>
+  <div class="admin-side-label">Customer area</div>
+  <nav class="admin-nav">
+   <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View client portal</a>
+  </nav>
+  <div style="margin:26px 9px 0;padding:13px;border:1px solid #ffffff18;border-radius:10px;color:#91a2bb;font-size:11px;line-height:1.6">
+   <strong style="color:#e5edf8">ResellNom Billing</strong><br>Administration panel
+  </div>
+ </aside>
+ <section class="admin-main">
+  <header class="admin-topbar">
+   <div class="stack"><button type="button" class="admin-mobile-menu" onclick="document.getElementById('admin-shell').classList.toggle('sidebar-open')" aria-label="Toggle navigation">☰</button><span class="admin-topbar-title">@yield('title','Administration')</span></div>
+   <div class="admin-topbar-meta"><span class="admin-user-label">{{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }}</span><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button><form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-light btn-sm" type="submit">Logout</button></form></div>
+  </header>
+  <main class="admin-content">
+   @if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
+   @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Please check the following:</strong><ul style="margin:7px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+   @yield('content')
+  </main>
+ </section>
+</div>
 @else
-<a href="{{ route('login') }}">Login</a><a href="{{ route('register') }}">Create account</a>
-<button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button>
-@endauth
-</nav>
+<header class="top">
+ <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('products.index') }}">Resell<span>Nom</span></a>
+ <nav class="nav" aria-label="Main navigation">
+  <a href="{{ route('products.index') }}">Services</a>
+  @auth<a href="{{ route('dashboard') }}">Dashboard</a><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button><form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
+  @else<a href="{{ route('login') }}">Login</a><a href="{{ route('register') }}">Create account</a><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button>@endauth
+ </nav>
 </header>
 <main class="wrap">
-@if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
-@if($errors->any())<div class="alert alert-danger" role="alert"><strong>Please check the following:</strong><ul style="margin:7px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-@yield('content')
+ @if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
+ @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Please check the following:</strong><ul style="margin:7px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+ @yield('content')
 </main>
+@endif
 <script>
 (function(){
  const root=document.documentElement, key='resellnom-theme';
