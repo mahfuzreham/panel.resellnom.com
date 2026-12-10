@@ -1,0 +1,32 @@
+# RN 1.0.1
+
+Release channel: development / staged rollout  
+Branch: `release-1`
+
+## Included in this build
+- RN 1.0.1 version identity in the administration shell.
+- Admin/staff client directory with search by name, email, phone and company.
+- Client status filter (active, pending, suspended).
+- Client profile with account details, recent orders, invoices and services.
+- Client account status update with server-side role checks.
+- Client navigation in the WHMCS-inspired administration sidebar.
+
+## Existing platform foundation
+- Authentication and client registration.
+- Product catalog, order/invoice creation and customer dashboard.
+- Manual payment review and ShurjoPay sandbox integration foundation.
+- cPanel/WHM server registry and shared/reseller hosting provisioning foundation.
+
+## Not included / still in development
+RN 1.0.1 is not a complete WHMCS replacement. Recurring billing, automated invoice generation/reminders, support tickets, registrar integrations/domain lifecycle, Plesk/DirectAdmin/VPS/dedicated provisioning, addon manager, SMTP settings UI, full staff permission matrix, reports, API/webhooks and import tools remain future milestones.
+
+## Deployment
+Pull the `release-1` branch, then run:
+```bash
+php artisan optimize:clear
+php artisan route:list
+```
+Review the migration state before running any migration. No new database migration is required for the client directory in this release; it uses existing user, order, invoice and service tables.
+
+## Verification status
+Repository changes are committed. PHP lint, Laravel route boot, browser testing and live hosting/payment tests have not been executed in the remote hosting environment. Do not treat this build as production-certified until those checks pass.
