@@ -49,6 +49,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');
     Route::get('/servers', [ServerController::class, 'index'])->name('servers.index');
     Route::post('/servers', [ServerController::class, 'store'])->name('servers.store');
+    Route::get('/servers/{server}/edit', [ServerController::class, 'edit'])->name('servers.edit');
+    Route::put('/servers/{server}', [ServerController::class, 'update'])->name('servers.update');
     Route::post('/servers/{server}/test', [ServerController::class, 'test'])->name('servers.test');
     Route::post('/servers/{server}/toggle', [ServerController::class, 'toggle'])->name('servers.toggle');
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
