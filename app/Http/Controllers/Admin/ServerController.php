@@ -27,7 +27,28 @@ class ServerController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->authorizeAdmin($request);
-        $data = $request->validate([
+        $data = $this->validatedData($request, true);
+        $server = $this->persistServer(new Server(), $data, true);
+        return $this->runConnectionTest($server, 'Server saved');
+    }
+
+    public function edit(Request $request, Server $server): View
+    {
+        $this->authorizeAdmin($request);
+        return view('admin.servers.edit', compact('server'));
+    }
+
+    public function update(Request $request, Server $server): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+        $data = $this->validatedData($request, false);
+        $server = $this->persistServer($server, $data, false);
+        return $this->runConnectionTest($server, 'Server updated');
+    }
+
+    private function validatedData(Request $request, bool $creating): array
+    {
+        return $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'hostname' => ['required', 'string', 'max:255'],
             'ip_address' => ['nullable', 'ip'],
@@ -36,12 +57,15 @@ class ServerController extends Controller
             'port' => ['required', 'integer', 'min:1', 'max:65535'],
             'panel_type' => ['required', 'in:cpanel'],
             'username' => ['required', 'string', 'max:100'],
-            'api_token' => ['required', 'string', 'max:5000'],
+            'api_token' => [$creating ? 'required' : 'nullable', 'string', 'max:5000'],
         ]);
+    }
 
-        $server = Server::create([
+    private function persistServer(Server $server, array $data, bool $creating): Server
+    {
+        $attributes = [
             'name' => $data['name'],
-            'hostname' => preg_replace('/^https?:\\/\\//i', '', rtrim($data['hostname'], '/')),
+            'hostname' => strtolower(preg_replace('/^https?:\\/\\//i', '', rtrim(trim($data['hostname']), '/'))),
             'ip_address' => $data['ip_address'] ?? null,
             'nameserver1' => strtolower($data['nameserver1'] ?? '') ?: null,
             'nameserver2' => strtolower($data['nameserver2'] ?? '') ?: null,
@@ -49,47 +73,40 @@ class ServerController extends Controller
             'panel_type' => $data['panel_type'],
             'module_name' => 'whm',
             'username' => $data['username'],
-            'credentials' => ['api_token' => $data['api_token']],
-            'status' => 'active',
-        ]);
+        ];
+        if (!empty($data['api_token'])) {
+            $attributes['credentials'] = ['api_token' => $data['api_token']];
+        }
+        if ($creating) {
+            $attributes['status'] = 'active';
+        }
+        $server->fill($attributes)->save();
+        return $server;
+    }
 
+    private function runConnectionTest(Server $server, string $action): RedirectResponse
+    {
         try {
             $result = (new WhmApiClient($server))->testConnection();
             $server->forceFill([
                 'last_checked_at' => now(),
                 'last_check_message' => 'Connected; WHM version '.$result['version'],
             ])->save();
-
-            return back()->with('status', 'Server saved and WHM connection verified ('.$result['version'].').');
+            return redirect()->route('admin.servers.index')->with('status', $action.' and WHM connection verified ('.$result['version'].').');
         } catch (Throwable $exception) {
             $message = $this->friendlyConnectionError($exception->getMessage());
             $server->forceFill([
                 'last_checked_at' => now(),
                 'last_check_message' => $message,
             ])->save();
-
-            return back()->withErrors(['server' => 'Server saved, but WHM connection failed: '.$message]);
+            return redirect()->route('admin.servers.index')->withErrors(['server' => $action.', but WHM connection failed: '.$message]);
         }
     }
 
     public function test(Request $request, Server $server): RedirectResponse
     {
         $this->authorizeAdmin($request);
-        try {
-            $result = (new WhmApiClient($server))->testConnection();
-            $server->forceFill([
-                'last_checked_at' => now(),
-                'last_check_message' => 'Connected; WHM version '.$result['version'],
-            ])->save();
-            return back()->with('status', 'WHM connection successful: '.$result['version']);
-        } catch (Throwable $exception) {
-            $message = $this->friendlyConnectionError($exception->getMessage());
-            $server->forceFill([
-                'last_checked_at' => now(),
-                'last_check_message' => $message,
-            ])->save();
-            return back()->withErrors(['server' => 'WHM connection failed: '.$message]);
-        }
+        return $this->runConnectionTest($server, 'Connection test completed');
     }
 
     private function friendlyConnectionError(string $message): string
