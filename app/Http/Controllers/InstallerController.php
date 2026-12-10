@@ -173,6 +173,8 @@ class InstallerController extends Controller
 
     private function envValue(string $value): string
     {
-        return '"'.str_replace(["\\", '"', "\$"], ["\\\\", '\"', '\\$'], $value).'"';
+        $value = str_replace(["\r", "\n"], ' ', $value);
+
+        return '"'.str_replace(["\\", '"', "\$"], ["\\\\", '\\"', '\\$'], $value).'"';
     }
-}
+
