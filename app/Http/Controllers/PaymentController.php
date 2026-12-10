@@ -35,18 +35,22 @@ class PaymentController extends Controller
             'proof' => ['nullable','file','mimes:jpg,jpeg,png,pdf,webp','max:5120'],
             'notes' => ['nullable','string','max:1000'],
         ]);
-        $method = PaymentMethod::where('status','active')->findOrFail($data['payment_method_id']);
-        $remaining = max(0, (float)$invoice->total - (float)$invoice->paid_total);
-        abort_if((float)$data['amount'] > $remaining, 422, 'Payment amount cannot exceed the invoice balance.');
+        $method = PaymentMethod::where('status','active')->where(function ($query) use ($invoice): void {
+            $query->whereNull('currencies')->orWhereJsonContains('currencies', $invoice->currency);
+        })->findOrFail($data['payment_method_id']);
 
         DB::transaction(function () use ($request, $invoice, $method, $data): void {
+            $lockedInvoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($lockedInvoice->status, ['unpaid','partially_paid','overdue'], true), 422);
+            $remaining = max(0, (float)$lockedInvoice->total - (float)$lockedInvoice->paid_total);
+            abort_if((float)$data['amount'] > $remaining, 422, 'Payment amount cannot exceed the invoice balance.');
             $transaction = Transaction::create([
                 'user_id' => $request->user()->id,
                 'invoice_id' => $invoice->id,
                 'payment_method_id' => $method->id,
                 'transaction_id' => $data['transaction_id'],
                 'amount' => $data['amount'],
-                'currency' => $invoice->currency,
+                'currency' => $lockedInvoice->currency,
                 'status' => 'pending',
                 'source' => 'manual',
                 'idempotency_key' => (string) Str::uuid(),
