@@ -1,6 +1,7 @@
 <?php
 
 use App\\Http\\Controllers\\AuthController;
+use App\\Http\\Controllers\\Admin\\ProductController as AdminProductController;
 use App\\Http\\Controllers\\DashboardController;
 use App\\Http\\Controllers\\OrderController;
 use App\\Http\\Controllers\\ProductController;
@@ -16,6 +17,11 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
+    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+});
 Route::middleware('auth')->group(function (): void {
     Route::get('/products/{product}/order', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/products/{product}/order', [OrderController::class, 'store'])->name('orders.store');
