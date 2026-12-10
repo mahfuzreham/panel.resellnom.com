@@ -47,3 +47,5 @@ This is still an early application scaffold, not a production-ready WHMCS replac
 - Release notes: [docs/RELEASE_NOTES_RN_1.0.1.md](docs/RELEASE_NOTES_RN_1.0.1.md).
 - WHMCS feature roadmap: [docs/WHMCS_FEATURE_PARITY.md](docs/WHMCS_FEATURE_PARITY.md).
 - RN 1.0.1 adds admin client search, client profile, order/invoice/service overview and account status management. This is a staged development release, not full WHMCS feature parity.
+
+- RN 1.0.1 admin dashboard refreshed to a classic WHMCS/Bolt-inspired layout with live operational counters and explicit not-configured states for unfinished automation/presence features.
