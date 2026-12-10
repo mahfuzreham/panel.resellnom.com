@@ -15,7 +15,7 @@ class WhmApiClient
         }
     }
 
-    private function request(string $function, array $params = []): array
+    private function request(string $function, array $params = [], string $method = 'GET'): array
     {
         $token = (string) data_get($this->server->credentials, 'api_token');
         if ($token === '') {
@@ -24,16 +24,18 @@ class WhmApiClient
 
         $host = preg_replace('/^https?:\/\//i', '', $this->server->hostname);
         $host = rtrim((string) $host, '/');
-        $response = Http::withOptions(['verify' => true])
+        $client = Http::withOptions(['verify' => true])
             ->withHeaders([
                 'Authorization' => 'whm '.$this->server->username.':'.$token,
                 'Accept' => 'application/json',
             ])
-            ->timeout(20)
-            ->get('https://'.$host.':'.$this->server->port.'/json-api/'.$function, [
-                'api.version' => 1,
-                ...$params,
-            ]);
+            ->timeout(20);
+        $url = 'https://'.$host.':'.$this->server->port.'/json-api/'.$function;
+        $query = ['api.version' => 1, ...$params];
+        // Account passwords must be sent in the HTTPS request body, never in the URL/query string.
+        $response = strtoupper($method) === 'POST'
+            ? $client->asForm()->post($url, $query)
+            : $client->get($url, $query);
 
         if (! $response->successful()) {
             throw new RuntimeException('WHM API HTTP '.$response->status().': '.$response->body());
@@ -72,6 +74,9 @@ class WhmApiClient
         if (! preg_match('/^[a-z0-9]{1,16}$/i', $account['username'])) {
             throw new RuntimeException('cPanel username must be 1–16 alphanumeric characters.');
         }
+        if (filter_var($account['domain'], FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            throw new RuntimeException('A valid fully-qualified domain is required.');
+        }
 
         $payload = $this->request('createacct', [
             'domain' => $account['domain'],
@@ -79,7 +84,7 @@ class WhmApiClient
             'password' => $account['password'],
             'plan' => $account['plan'],
             'contactemail' => $account['email'] ?? '',
-        ]);
+        ], 'POST');
 
         $result = data_get($payload, 'result.0');
         if (! is_array($result) || (int) ($result['status'] ?? 0) !== 1) {
