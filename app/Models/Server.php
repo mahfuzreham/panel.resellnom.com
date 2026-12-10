@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Server extends Model
 {
@@ -23,5 +24,10 @@ class Server extends Model
             'max_accounts' => 'integer',
             'last_checked_at' => 'datetime',
         ];
+    }
+
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(ServerGroup::class, 'server_group_server');
     }
 }
