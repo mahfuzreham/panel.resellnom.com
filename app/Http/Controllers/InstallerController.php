@@ -17,13 +17,31 @@ class InstallerController extends Controller
             return redirect()->route('login')->with('status', 'ResellNom is already installed.');
         }
 
-        return view('install.index');
+        $requirements = [
+            'PHP 8.2+' => version_compare(PHP_VERSION, '8.2.0', '>='),
+            'BCMath' => extension_loaded('bcmath'), 'Ctype' => extension_loaded('ctype'),
+            'cURL' => extension_loaded('curl'), 'DOM' => extension_loaded('dom'),
+            'Fileinfo' => extension_loaded('fileinfo'), 'Filter' => extension_loaded('filter'),
+            'Mbstring' => extension_loaded('mbstring'), 'OpenSSL' => extension_loaded('openssl'),
+            'PCRE' => extension_loaded('pcre'), 'PDO' => extension_loaded('pdo'),
+            'PDO MySQL' => extension_loaded('pdo_mysql'), 'Session' => extension_loaded('session'),
+            'Tokenizer' => extension_loaded('tokenizer'), 'XML' => extension_loaded('xml'),
+            'GD (recommended)' => extension_loaded('gd'), 'Zip (recommended)' => extension_loaded('zip'),
+        ];
+
+        return view('install.index', compact('requirements'));
     }
 
     public function install(Request $request): View|RedirectResponse
     {
         if ($this->isInstalled()) {
             return redirect()->route('login')->with('status', 'The installer is locked because the platform is already installed.');
+        }
+
+        $requiredExtensions = ['bcmath', 'ctype', 'curl', 'dom', 'fileinfo', 'filter', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml'];
+        $missingExtensions = array_filter($requiredExtensions, fn (string $extension): bool => ! extension_loaded($extension));
+        if (version_compare(PHP_VERSION, '8.2.0', '<') || $missingExtensions !== []) {
+            return back()->withErrors(['installer' => 'Server requirements are not satisfied. Enable PHP 8.2+ and missing extensions: '.implode(', ', $missingExtensions)]);
         }
 
         $data = $request->validate([
