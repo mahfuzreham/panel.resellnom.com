@@ -22,6 +22,37 @@
 .admin-content .table-responsive{background:var(--surface)}.admin-content .table th{white-space:nowrap}.admin-content .table td{font-size:13px}.admin-content .form-control,.admin-content .form-select,.admin-content .field{background:var(--surface)}
 @media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:fixed;left:-270px;top:0;width:250px;z-index:40;transition:left .2s;box-shadow:12px 0 35px #0003}.admin-shell.sidebar-open .admin-sidebar{left:0}.admin-mobile-menu{display:inline-flex}.admin-topbar{padding:0 16px}.admin-content{padding:20px 14px}}
 @media(max-width:520px){.admin-topbar-meta .admin-user-label{display:none}.admin-content{padding-top:16px}}
+
+/* RN 1.0.1 WHMCS/Bolt-inspired classic admin skin */
+:root{--bg:#202020;--surface:#303030;--surface-2:#292929;--text:#e6e6e6;--muted:#a6a6a6;--border:#414141;--brand:#2581b7;--brand-dark:#176a9c;--soft:#203b50;--shadow:0 2px 7px rgba(0,0,0,.2)}
+:root[data-theme=light]{--bg:#e9edf1;--surface:#fff;--surface-2:#f5f7f9;--text:#202b36;--muted:#667788;--border:#d7dee5;--brand:#2581b7;--brand-dark:#176a9c;--soft:#e7f2f9;--shadow:0 2px 7px rgba(0,0,0,.07)}
+.admin-shell{display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--bg)}
+.admin-sidebar{background:#252525;padding:15px 10px}
+.admin-logo{height:46px;padding:0 9px 12px;font-size:25px;font-style:italic;letter-spacing:1px}
+.admin-logo-mark{background:transparent;width:32px;height:32px;font-size:0;position:relative}
+.admin-logo-mark:before{content:"R";font-size:19px;font-style:normal;font-weight:900;color:#fff;background:#2581b7;border-radius:5px;width:32px;height:32px;display:grid;place-items:center}
+.admin-side-label{padding:17px 10px 6px;color:#969696;font-size:10px}
+.admin-nav{gap:2px}
+.admin-nav a{border-radius:5px;padding:10px 11px;color:#c8c8c8;font-size:13px;font-weight:550}
+.admin-nav a:hover,.admin-nav a.active{background:#2581b7;color:#fff;box-shadow:none}
+.admin-nav a.active{border-left:0}
+.admin-main{background:var(--bg)}
+.admin-topbar{height:61px;background:#2179ad;color:white;border:0;padding:0 24px;box-shadow:none}
+.admin-topbar-title{color:white;font-size:14px}
+.admin-topbar-meta{color:#e6f4ff}
+.admin-topbar .theme-toggle{color:white!important;border-color:#ffffff55!important;background:#ffffff12}
+.admin-topbar .btn-light{background:#155f90;border-color:#155f90;color:white!important}
+.admin-content{max-width:none;padding:25px 22px}
+.admin-content .card{border-radius:4px;box-shadow:none;background:var(--surface);border-color:var(--border)}
+.admin-content h1,.admin-content h2,.admin-content h3{font-weight:600;letter-spacing:-.02em}
+.admin-content .table thead th{background:#292929;color:#a9b7c5}
+.admin-content .table tbody tr:hover{background:#383838}
+.admin-content .field,.admin-content .form-control,.admin-content .form-select{border-radius:3px}
+.admin-content .btn{border-radius:3px}
+.admin-content .admin-page-heading{margin-bottom:18px}
+.admin-content .status{border-radius:3px}
+@media(max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{left:-250px;width:230px}.admin-shell.sidebar-open .admin-sidebar{left:0}.admin-content{padding:18px 14px}}
+
 </style>
 </head>
 <body>
