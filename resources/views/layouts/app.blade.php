@@ -53,13 +53,13 @@
    <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View client portal</a>
   </nav>
   <div style="margin:26px 9px 0;padding:13px;border:1px solid #ffffff18;border-radius:10px;color:#91a2bb;font-size:11px;line-height:1.6">
-   <strong style="color:#e5edf8">ResellNom Billing</strong><br>RN 1.0.1 · Administration
+   <strong style="color:#e5edf8">ResellNom Billing</strong><br>{{ config('platform.version', 'RN 1.0.1') }} · Administration
   </div>
  </aside>
  <section class="admin-main">
   <header class="admin-topbar">
    <div class="stack"><button type="button" class="admin-mobile-menu" onclick="document.getElementById('admin-shell').classList.toggle('sidebar-open')" aria-label="Toggle navigation">☰</button><span class="admin-topbar-title">@yield('title','Administration')</span></div>
-   <div class="admin-topbar-meta"><span class="admin-user-label">RN 1.0.1 · {{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }}</span><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button><form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-light btn-sm" type="submit">Logout</button></form></div>
+   <div class="admin-topbar-meta"><span class="admin-user-label">{{ config('platform.version', 'RN 1.0.1') }} · {{ auth()->user()->name }} · {{ ucfirst(auth()->user()->role) }}</span><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button><form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-light btn-sm" type="submit">Logout</button></form></div>
   </header>
   <main class="admin-content">
    @if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
