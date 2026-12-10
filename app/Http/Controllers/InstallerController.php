@@ -120,7 +120,6 @@ class InstallerController extends Controller
                     throw new \RuntimeException('This database already contains user records. Use a new empty database for a fresh installation.');
                 }
             }
-            }
 
             $exit = Artisan::call('migrate', ['--force' => true]);
             if ($exit !== 0) {
