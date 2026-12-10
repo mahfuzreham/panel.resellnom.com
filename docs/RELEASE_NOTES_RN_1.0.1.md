@@ -53,3 +53,12 @@ Repository changes are committed. PHP lint, Laravel route boot, browser testing 
 - Added migration `2026_12_11_000001_add_server_nameservers.php`; apply it after taking a database backup.
 - Nameserver values are stored as server configuration only; this release does not change DNS zones, registrar glue records or the server's actual authoritative DNS configuration.
 - Live WHM connection still needs verification from the deployed billing host using the configured WHM API token.
+
+## Multi-currency billing foundation
+- USD is the platform base currency (rate 1.0); admin can enable currencies and configure exchange rates.
+- New customer registration asks for country: Bangladesh defaults to BDT; other countries default to USD.
+- Product price and setup fee are converted into the customer's selected currency when creating an order; order and invoice store a fixed currency/amount snapshot.
+- Payment methods are already filtered by invoice currency through their configured supported-currency list.
+- Admin currency settings: `/admin/currencies`.
+- Add migration `2026_12_11_000002_add_multi_currency_support.php` before using country-based defaults.
+- Configure the BDT exchange rate manually before ordering in BDT; no guessed or hard-coded live FX rate is applied. Existing customer currencies and historical invoices are not silently rewritten.
