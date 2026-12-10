@@ -1,15 +1,30 @@
 @extends('layouts.app')
 @section('title','Dashboard')
 @section('content')
+@if($isAdmin)
+<div class="admin-page-heading">
+ <div><p style="font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase">ResellNom · Admin Center</p><h1>Good day, {{ $user->name }}</h1><p>Here is what is happening across your hosting and billing platform.</p></div>
+ <a class="btn" href="{{ route('admin.products.create') }}">＋ Create product</a>
+</div>
+@else
 <div class="stack" style="justify-content:space-between;margin-bottom:22px">
  <div><p class="muted" style="font-weight:750;text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin:0 0 7px">Account overview</p><h1>Welcome back, {{ $user->name }}</h1><p class="muted" style="margin:0">Manage your ResellNom services, orders and billing in one place.</p></div>
  <div class="stack"><a class="btn" href="{{ route('products.index') }}">＋ Browse services</a></div>
 </div>
+@endif
 <section class="grid" style="margin:22px 0">
-@foreach([['Products',$productCount,'Available in catalog'],['Orders',$orderCount,'Your order history'],['Unpaid invoices',$invoiceCount,'Awaiting payment'],['Active services',$serviceCount,'Currently running']] as [$label,$value,$hint])
-<div class="card"><div class="muted" style="font-weight:700">{{ $label }}</div><div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin:7px 0">{{ $value }}</div><div class="muted" style="font-size:12px">{{ $hint }}</div></div>
+@foreach($isAdmin ? [['Products',$productCount,'Total products in catalog','▣'],['Orders',$orderCount,'Orders received','▤'],['Unpaid invoices',$invoiceCount,'Awaiting payment','৳'],['Active services',$serviceCount,'Currently provisioned','◈']] : [['Products',$productCount,'Available in catalog','▣'],['Orders',$orderCount,'Your order history','▤'],['Unpaid invoices',$invoiceCount,'Awaiting payment','৳'],['Active services',$serviceCount,'Currently running','◈']] as [$label,$value,$hint,$symbol])
+<div class="card"><div class="stack" style="justify-content:space-between"><div class="muted" style="font-weight:750">{{ $label }}</div><span style="font-size:20px;color:var(--brand)">{{ $symbol }}</span></div><div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin:7px 0">{{ $value }}</div><div class="muted" style="font-size:12px">{{ $hint }}</div></div>
 @endforeach
 </section>
+@if($isAdmin)
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:0 0 22px">
+ <a class="card" href="{{ route('admin.products.index') }}" style="text-decoration:none"><strong>▣ Products & services</strong><p class="muted" style="margin:6px 0 0;font-size:12px">Manage plans, pricing and provisioning.</p></a>
+ <a class="card" href="{{ route('admin.payments.index') }}" style="text-decoration:none"><strong>⇄ Payment review</strong><p class="muted" style="margin:6px 0 0;font-size:12px">Approve or reject manual payments.</p></a>
+ <a class="card" href="{{ route('admin.payment-methods.index') }}" style="text-decoration:none"><strong>▤ Payment gateways</strong><p class="muted" style="margin:6px 0 0;font-size:12px">Configure payment methods.</p></a>
+ <a class="card" href="{{ route('admin.servers.index') }}" style="text-decoration:none"><strong>▤ Hosting servers</strong><p class="muted" style="margin:6px 0 0;font-size:12px">Connect and monitor WHM nodes.</p></a>
+</section>
+@endif
 <section class="card">
  <div class="stack" style="justify-content:space-between;margin-bottom:14px"><div><h2 style="margin:0">Recent invoices</h2><p class="muted" style="margin:5px 0 0">Track payment status and outstanding balances.</p></div></div>
  <div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th>@if($isAdmin)<th>Customer</th>@endif<th>Status</th><th>Due date</th><th>Total</th><th>Action</th></tr></thead><tbody>
