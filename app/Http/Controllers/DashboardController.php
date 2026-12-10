@@ -17,7 +17,7 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $isAdmin = in_array($user->role, ['admin', 'staff'], true);
-        $completed = Transaction::query()->where('status', 'completed');
+        $completed = Transaction::query()->where('status', 'completed')->where('currency', 'BDT');
         $today = (clone $completed)->whereDate('created_at', today())->sum('amount');
         $month = (clone $completed)->whereYear('created_at', now()->year)->whereMonth('created_at', now()->month)->sum('amount');
         $year = (clone $completed)->whereYear('created_at', now()->year)->sum('amount');
