@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Server extends Model
 {
     protected $fillable = [
-        'name', 'hostname', 'ip_address', 'nameserver1', 'nameserver2', 'module_name', 'port', 'panel_type', 'username',
+        'name', 'hostname', 'ip_address', 'assigned_ips', 'monthly_cost', 'datacenter', 'max_accounts',
+        'nameserver1', 'nameserver2', 'module_name', 'port', 'panel_type', 'username',
         'credentials', 'status', 'last_checked_at', 'last_check_message',
     ];
 
@@ -18,6 +19,8 @@ class Server extends Model
         return [
             'credentials' => 'encrypted:array',
             'port' => 'integer',
+            'monthly_cost' => 'decimal:2',
+            'max_accounts' => 'integer',
             'last_checked_at' => 'datetime',
         ];
     }
