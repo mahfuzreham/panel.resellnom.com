@@ -12,7 +12,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ShurjoPayController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', DashboardController::class)->middleware('auth')->name('dashboard');
+Route::get('/install', [InstallerController::class, 'index'])->name('install.index');\nRoute::post('/install', [InstallerController::class, 'install'])->middleware('throttle:3,10')->name('install.run');\n\nRoute::get('/', DashboardController::class)->middleware('auth')->name('dashboard');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
