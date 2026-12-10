@@ -57,7 +57,7 @@ The IPN endpoint is excluded from browser CSRF validation because it is called s
 
 ## cPanel / WHM server registry (initial module)
 
-1. Apply the new server registry migration with `php artisan migrate`.
+1. Run `php artisan migrate`. This adds WHM connection fields to the existing `servers` table; it does not recreate that table.
 2. Sign in as an administrator and open **Dashboard → Hosting servers**.
 3. Add a cPanel/WHM server using its DNS hostname, HTTPS port (normally 2087), API username and a WHM API token.
 4. Create the token in WHM's Manage API Tokens interface. Use a dedicated API user/token with the minimum privileges needed; do not use the root password. Keep WHM's TLS certificate valid and do not disable certificate verification.
