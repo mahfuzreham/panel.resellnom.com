@@ -12,7 +12,11 @@
    <div class="server-edit-grid">
     <div class="server-edit-field"><label>Server name</label><input class="field" name="name" required value="{{ old('name',$server->name) }}"></div>
     <div class="server-edit-field"><label>Hostname</label><input class="field" name="hostname" required value="{{ old('hostname',$server->hostname) }}" placeholder="whm.example.com"></div>
-    <div class="server-edit-field"><label>Main server IP</label><input class="field" name="ip_address" value="{{ old('ip_address',$server->ip_address) }}" placeholder="203.0.113.10"></div>
+    <div class="server-edit-field"><label>Main server IP address</label><input class="field" name="ip_address" value="{{ old('ip_address',$server->ip_address) }}" placeholder="203.0.113.10"></div>
+    <div class="server-edit-field"><label>Monthly server cost</label><input class="field" type="number" min="0" step="0.01" name="monthly_cost" value="{{ old('monthly_cost',$server->monthly_cost ?? 0) }}"></div>
+    <div class="server-edit-field"><label>Datacenter / NOC</label><input class="field" name="datacenter" value="{{ old('datacenter',$server->datacenter) }}" placeholder="Provider / location"></div>
+    <div class="server-edit-field"><label>Maximum cPanel accounts</label><input class="field" type="number" min="0" name="max_accounts" value="{{ old('max_accounts',$server->max_accounts) }}" placeholder="Not set"></div>
+    <div class="server-edit-field full"><label>Assigned IP addresses (one per line)</label><textarea class="field" name="assigned_ips" rows="3" placeholder="192.0.2.10&#10;192.0.2.11">{{ old('assigned_ips',$server->assigned_ips) }}</textarea></div>
     <div class="server-edit-field"><label>WHM port</label><input class="field" type="number" name="port" min="1" max="65535" required value="{{ old('port',$server->port) }}"></div>
     <div class="server-edit-field"><label>Nameserver 1</label><input class="field" name="nameserver1" value="{{ old('nameserver1',$server->nameserver1) }}" placeholder="ns1.example.com"></div>
     <div class="server-edit-field"><label>Nameserver 2</label><input class="field" name="nameserver2" value="{{ old('nameserver2',$server->nameserver2) }}" placeholder="ns2.example.com"></div>
