@@ -136,10 +136,7 @@ class InstallerController extends Controller
 
             $schema = DB::connection('mysql')->getSchemaBuilder();
             if ($schema->hasTable('users') && DB::connection('mysql')->table('users')->exists()) {
-                $existingAdmin = DB::connection('mysql')->table('users')->where('email', strtolower($data['admin_email']))->where('role', 'admin')->exists();
-                if (! $existingAdmin) {
-                    throw new \RuntimeException('This database already contains user records. Use a new empty database for a fresh installation.');
-                }
+                throw new \RuntimeException('This database already contains user records. Use a new empty database for a fresh installation.');
             }
 
             $exit = Artisan::call('migrate', ['--force' => true]);
