@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\CurrencyManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class OrderController extends Controller
         return view('orders.create', compact('product'));
     }
 
-    public function store(Request $request, Product $product): RedirectResponse
+    public function store(Request $request, Product $product, CurrencyManager $currencies): RedirectResponse
     {
         abort_unless($product->status === 'active', 404);
         $domainRules = $product->auto_provision && $product->module_name === 'whm'
@@ -34,8 +35,11 @@ class OrderController extends Controller
         }
 
         $user = $request->user();
-        $order = DB::transaction(function () use ($product, $user, $domain): Order {
-            $total = bcadd((string) $product->price, (string) $product->setup_fee, 2);
+        $order = DB::transaction(function () use ($product, $user, $domain, $currencies): Order {
+            $currency = $user->currency ?: 'USD';
+            $unitPrice = $currencies->convert((string) $product->price, $product->currency, $currency);
+            $setupFee = $currencies->convert((string) $product->setup_fee, $product->currency, $currency);
+            $total = bcadd($unitPrice, $setupFee, 2);
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => 'RN-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),
@@ -43,7 +47,7 @@ class OrderController extends Controller
                 'subtotal' => $total,
                 'tax_total' => '0.00',
                 'total' => $total,
-                'currency' => $product->currency,
+                'currency' => $currency,
                 'idempotency_key' => (string) Str::uuid(),
             ]);
 
@@ -51,8 +55,8 @@ class OrderController extends Controller
                 'product_id' => $product->id,
                 'description' => $product->name,
                 'quantity' => 1,
-                'unit_price' => $product->price,
-                'setup_fee' => $product->setup_fee,
+                'unit_price' => $unitPrice,
+                'setup_fee' => $setupFee,
                 'line_total' => $total,
                 'billing_cycle' => $product->billing_cycle,
                 'domain' => $domain,
