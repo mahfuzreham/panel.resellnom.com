@@ -37,7 +37,7 @@ A provider-neutral contract is now available at `App\\Contracts\\Payments\\Payme
 - Implement `createCheckout()` and `verifyCallback()`. The latter must validate the provider's signature/authenticity and confirm payment status server-to-server before returning success.
 - Store provider secrets in the `PaymentMethod.credentials` attribute; it is encrypted by Laravel's Eloquent cast. Keep `APP_KEY` stable and backed up, because losing it makes encrypted credentials unreadable.
 - Use transaction IDs as provider idempotency keys where supported. Reconcile callback amount and currency against the locked invoice before marking a transaction complete.
-- No live provider adapter is registered yet. The current customer-facing workflow remains manual verification. Do not enter production API keys until a provider adapter has been implemented and sandbox-tested.
+- The ShurjoPay adapter is registered and the customer checkout/verification flow is implemented. Other providers still require their own adapters. Do not enable production credentials until the ShurjoPay sandbox checklist has passed.
 
 
 ## ShurjoPay gateway setup
