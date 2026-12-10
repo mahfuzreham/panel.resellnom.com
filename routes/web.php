@@ -1,7 +1,8 @@
 <?php
 
 use App\\Http\\Controllers\\AuthController;
-use App\\Http\\Controllers\\Admin\\PaymentReviewController;\nuse App\\Http\\Controllers\\Admin\\PaymentMethodController;
+use App\\Http\\Controllers\\Admin\\PaymentReviewController;
+use App\\Http\\Controllers\\Admin\\PaymentMethodController;
 use App\\Http\\Controllers\\Admin\\ProductController as AdminProductController;
 use App\\Http\\Controllers\\DashboardController;
 use App\\Http\\Controllers\\OrderController;
@@ -19,13 +20,18 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
     Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
     Route::get('/payments', [PaymentReviewController::class, 'index'])->name('payments.index');
-    Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');\n    Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');\n    Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');\n    Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
+    Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');
+    Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
+    Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
+    Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
 });
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/products/{product}/order', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/products/{product}/order', [OrderController::class, 'store'])->name('orders.store');
