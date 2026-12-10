@@ -33,6 +33,7 @@ class AuthController extends Controller
             'email'=>['required','email','max:255','unique:users,email'],
             'password'=>['required','confirmed','min:12'],
             'country_code'=>['required','string','size:2'],
+            'marketing_opt_in'=>['nullable','boolean'],
         ]);
         $user = User::create([
             'name'=>$data['name'],
@@ -40,6 +41,8 @@ class AuthController extends Controller
             'password'=>Hash::make($data['password']),
             'role'=>'client',
             'status'=>'active',
+            'marketing_opt_in'=>$request->boolean('marketing_opt_in'),
+            'marketing_unsubscribe_token'=>\Illuminate\Support\Str::random(48),
             'country_code'=>strtoupper($data['country_code']),
             'currency'=>app(CurrencyManager::class)->forCountry($data['country_code']),
         ]);
