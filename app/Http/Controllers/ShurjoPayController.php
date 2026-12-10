@@ -8,6 +8,7 @@ use App\Models\Transaction;
 use App\Payments\GatewayManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -19,20 +20,21 @@ class ShurjoPayController extends Controller
     {
         abort_unless($invoice->user_id === $request->user()->id, 404);
         abort_unless($paymentMethod->adapter === 'shurjopay' && $paymentMethod->status === 'active', 404);
+        abort_unless(in_array($invoice->currency, ['BDT', 'USD'], true), 422, 'ShurjoPay supports BDT and USD invoices only.');
         $data = $request->validate(['phone' => ['required','string','max:40']]);
 
         $transaction = DB::transaction(function () use ($request, $invoice, $paymentMethod, $data): Transaction {
             $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             abort_unless(in_array($locked->status, ['unpaid', 'partially_paid', 'overdue'], true), 422);
-            $remaining = (float) $locked->total - (float) $locked->paid_total;
-            abort_if($remaining <= 0, 422, 'This invoice has no outstanding balance.');
+            $remaining = bcsub((string) $locked->total, (string) $locked->paid_total, 2);
+            abort_if(bccomp($remaining, '0.00', 2) <= 0, 422, 'This invoice has no outstanding balance.');
 
             return Transaction::create([
                 'user_id' => $request->user()->id,
                 'invoice_id' => $locked->id,
                 'payment_method_id' => $paymentMethod->id,
                 'transaction_id' => 'RN'.now()->format('ymd').Str::upper(Str::random(12)),
-                'amount' => number_format($remaining, 2, '.', ''),
+                'amount' => $remaining,
                 'currency' => $locked->currency,
                 'status' => 'pending',
                 'source' => 'gateway',
@@ -43,6 +45,7 @@ class ShurjoPayController extends Controller
 
         try {
             $checkout = $gateways->forMethod($paymentMethod)->createCheckout($transaction, $paymentMethod);
+            abort_unless($checkout->providerReference, 502, 'ShurjoPay did not return a payment reference.');
             $transaction->gateway_reference = $checkout->providerReference;
             $transaction->save();
 
@@ -60,12 +63,16 @@ class ShurjoPayController extends Controller
         }
     }
 
-    public function callback(Request $request, GatewayManager $gateways): RedirectResponse
+    /**
+     * Verify provider callback/IPN with ShurjoPay before changing any invoice balance.
+     *
+     * @return array{transaction: Transaction, successful: bool, already_completed: bool}
+     */
+    private function verifyAndApply(Request $request, GatewayManager $gateways): array
     {
         $providerOrderId = $request->input('order_id', $request->query('order_id'));
-
-        if (! is_string($providerOrderId) || $providerOrderId === '') {
-            return redirect()->route('dashboard')->withErrors(['payment' => 'Payment reference was not received.']);
+        if (! is_string($providerOrderId) || $providerOrderId === '' || strlen($providerOrderId) > 190) {
+            throw new RuntimeException('ShurjoPay callback did not contain a valid order ID.');
         }
 
         $transaction = Transaction::with(['invoice', 'paymentMethod'])
@@ -74,51 +81,56 @@ class ShurjoPayController extends Controller
             ->first();
 
         if (! $transaction || ! $transaction->invoice || ! $transaction->paymentMethod) {
-            return redirect()->route('dashboard')->withErrors(['payment' => 'Payment record could not be found.']);
+            throw new RuntimeException('Payment record could not be found.');
         }
 
         if ($transaction->status === 'completed') {
-            return redirect()->route('dashboard')->with('status', 'This payment has already been confirmed.');
+            return ['transaction' => $transaction, 'successful' => true, 'already_completed' => true];
         }
 
-        try {
-            $verified = $gateways->forMethod($transaction->paymentMethod)->verifyCallback($request, $transaction->paymentMethod);
+        $verified = $gateways->forMethod($transaction->paymentMethod)
+            ->verifyCallback($request, $transaction->paymentMethod);
 
-            DB::transaction(function () use ($transaction, $verified): void {
-                $locked = Transaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($transaction, $verified): void {
+            $locked = Transaction::whereKey($transaction->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status === 'completed') {
+                return;
+            }
 
-                if ($locked->status === 'completed') {
-                    return;
-                }
+            abort_unless($locked->status === 'pending', 422, 'This payment is no longer pending.');
+            abort_unless(hash_equals($locked->transaction_id, $verified->transactionReference), 422, 'Payment reference mismatch.');
 
-                abort_unless($locked->status === 'pending', 422, 'This payment is no longer pending.');
-                abort_unless(hash_equals($locked->transaction_id, $verified->transactionReference), 422, 'Payment reference mismatch.');
-
-                if (! $verified->successful) {
-                    $locked->status = 'failed';
-                    $locked->verified_at = now();
-                    $locked->save();
-                    return;
-                }
-
-                abort_unless(strtoupper($locked->currency) === strtoupper($verified->currency), 422, 'Payment currency mismatch.');
-                abort_unless(is_numeric($verified->amount) && bccomp($locked->amount, $verified->amount, 2) === 0, 422, 'Payment amount mismatch.');
-
-                $invoice = Invoice::whereKey($locked->invoice_id)->lockForUpdate()->firstOrFail();
-                $newPaid = bcadd((string) $invoice->paid_total, (string) $locked->amount, 2);
-                abort_if(bccomp($newPaid, (string) $invoice->total, 2) > 0, 422, 'Payment would exceed invoice total.');
-
-                $invoice->paid_total = $newPaid;
-                $invoice->status = bccomp($newPaid, (string) $invoice->total, 2) >= 0 ? 'paid' : 'partially_paid';
-                $invoice->save();
-
-                $locked->status = 'completed';
+            if (! $verified->successful) {
+                $locked->status = 'failed';
                 $locked->verified_at = now();
-                $locked->gateway_reference = $verified->providerReference ?: $locked->gateway_reference;
                 $locked->save();
-            });
+                return;
+            }
 
-            return redirect()->route('dashboard')->with('status', $verified->successful
+            abort_unless(strtoupper($locked->currency) === strtoupper($verified->currency), 422, 'Payment currency mismatch.');
+            abort_unless(is_numeric($verified->amount) && bccomp($locked->amount, $verified->amount, 2) === 0, 422, 'Payment amount mismatch.');
+
+            $invoice = Invoice::whereKey($locked->invoice_id)->lockForUpdate()->firstOrFail();
+            $newPaid = bcadd((string) $invoice->paid_total, (string) $locked->amount, 2);
+            abort_if(bccomp($newPaid, (string) $invoice->total, 2) > 0, 422, 'Payment would exceed invoice total.');
+
+            $invoice->paid_total = $newPaid;
+            $invoice->status = bccomp($newPaid, (string) $invoice->total, 2) >= 0 ? 'paid' : 'partially_paid';
+            $invoice->save();
+
+            $locked->status = 'completed';
+            $locked->verified_at = now();
+            $locked->save();
+        });
+
+        return ['transaction' => $transaction->fresh(['invoice']), 'successful' => $verified->successful, 'already_completed' => false];
+    }
+
+    public function callback(Request $request, GatewayManager $gateways): RedirectResponse
+    {
+        try {
+            $result = $this->verifyAndApply($request, $gateways);
+            return redirect()->route('dashboard')->with('status', $result['successful']
                 ? 'ShurjoPay payment verified successfully.'
                 : 'ShurjoPay reports that this payment was not successful.');
         } catch (Throwable $exception) {
@@ -126,6 +138,17 @@ class ShurjoPayController extends Controller
             return redirect()->route('dashboard')->withErrors([
                 'payment' => 'We could not verify this payment yet. Please contact billing support before retrying.',
             ]);
+        }
+    }
+
+    public function ipn(Request $request, GatewayManager $gateways): Response
+    {
+        try {
+            $this->verifyAndApply($request, $gateways);
+            return response('OK', 200);
+        } catch (Throwable $exception) {
+            report($exception);
+            return response('Verification pending', 503);
         }
     }
 }
