@@ -7,7 +7,7 @@ use App\\Models\\Invoice;
 use App\\Models\\PaymentSubmission;
 use Illuminate\\Http\\RedirectResponse;
 use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\DB;\nuse Illuminate\\Support\\Facades\\Storage;\nuse Symfony\\Component\\HttpFoundation\\StreamedResponse;
 use Illuminate\\View\\View;
 
 class PaymentReviewController extends Controller
@@ -23,6 +23,13 @@ class PaymentReviewController extends Controller
         $submissions = PaymentSubmission::with(['transaction.user','transaction.invoice','transaction.paymentMethod'])
             ->latest()->paginate(30);
         return view('admin.payments.index', compact('submissions'));
+    }
+
+    public function downloadProof(Request $request, PaymentSubmission $submission): StreamedResponse
+    {
+        $this->authorizeAdmin($request);
+        abort_unless($submission->proof_path && Storage::disk('local')->exists($submission->proof_path), 404);
+        return Storage::disk('local')->download($submission->proof_path);
     }
 
     public function review(Request $request, PaymentSubmission $submission): RedirectResponse
