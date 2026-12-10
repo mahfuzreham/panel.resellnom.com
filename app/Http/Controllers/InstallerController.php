@@ -115,7 +115,7 @@ class InstallerController extends Controller
 
             $schema = DB::connection('mysql')->getSchemaBuilder();
             if ($schema->hasTable('users') && DB::connection('mysql')->table('users')->exists()) {
-                $existingAdmin = DB::connection('mysql')->table('users')->where('email', strtolower($data['admin_email']))->exists();
+                $existingAdmin = DB::connection('mysql')->table('users')->where('email', strtolower($data['admin_email']))->where('role', 'admin')->exists();
                 if (! $existingAdmin) {
                     throw new \RuntimeException('This database already contains user records. Use a new empty database for a fresh installation.');
                 }
@@ -130,6 +130,11 @@ class InstallerController extends Controller
             if ($exit !== 0) {
                 throw new \RuntimeException('Database seeding failed: '.trim(Artisan::output()));
             }
+
+            $env = preg_replace_callback('/^PLATFORM_ADMIN_PASSWORD=.*$/m', fn () => 'PLATFORM_ADMIN_PASSWORD=""', $env, 1);
+            file_put_contents($envPath, $env, LOCK_EX);
+            putenv('PLATFORM_ADMIN_PASSWORD');
+            unset($_ENV['PLATFORM_ADMIN_PASSWORD'], $_SERVER['PLATFORM_ADMIN_PASSWORD']);
 
             $admin = DB::table('users')->where('email', strtolower($data['admin_email']))->first();
             if (! $admin) {
@@ -146,14 +151,14 @@ class InstallerController extends Controller
 
             return redirect()->route('login')->with('status', 'Installation completed. Sign in with the administrator account you created.');
         } catch (Throwable $e) {
-            if ($previousEnv === null) {
+            report($e);
                 @unlink($envPath);
             } else {
                 file_put_contents($envPath, $previousEnv, LOCK_EX);
             }
 
             return back()->withInput($request->except('admin_password', 'admin_password_confirmation', 'db_password'))
-                ->withErrors(['installer' => 'Installation stopped: '.$e->getMessage()]);
+                ->withErrors(['installer' => 'Installation failed. Check storage/logs/laravel.log and verify the database and folder permissions.']);
         }
     }
 
