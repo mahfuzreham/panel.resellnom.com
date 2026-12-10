@@ -1,6 +1,6 @@
 <?php
 
-namespace App\\Data\\Payments;
+namespace App\Data\Payments;
 
 final readonly class VerifiedGatewayPayment
 {
