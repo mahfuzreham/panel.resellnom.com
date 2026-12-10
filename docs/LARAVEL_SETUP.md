@@ -54,6 +54,17 @@ ShurjoPay API base URLs are `https://sandbox.shurjopayment.com/api` for sandbox 
 
 The IPN endpoint is excluded from browser CSRF validation because it is called server-to-server. It does not trust the incoming status payload: it always asks ShurjoPay to verify the provider order ID before updating the local invoice.
 
+
+## cPanel / WHM server registry (initial module)
+
+1. Apply the new server registry migration with `php artisan migrate`.
+2. Sign in as an administrator and open **Dashboard → Hosting servers**.
+3. Add a cPanel/WHM server using its DNS hostname, HTTPS port (normally 2087), API username and a WHM API token.
+4. Create the token in WHM's Manage API Tokens interface. Use a dedicated API user/token with the minimum privileges needed; do not use the root password. Keep WHM's TLS certificate valid and do not disable certificate verification.
+5. Click **Test connection** to call WHM's read-only version endpoint. The API token is stored using Laravel's encrypted array cast.
+
+The current module provides encrypted server configuration, an authenticated WHM connection test, and a guarded account-creation API client. Automatic order-to-service provisioning, package mapping, retries, cancellation/suspension and provisioning audit workflow are **not implemented yet**. Do not expose account creation to customers or enable unattended provisioning until those controls and staging tests are complete.
+
 ## Production
 - Point the domain document root to Laravel's `public/` directory.
 - Set APP_ENV=production and APP_DEBUG=false; use HTTPS and a dedicated least-privilege database user.
