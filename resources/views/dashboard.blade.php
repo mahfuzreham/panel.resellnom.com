@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title','Dashboard')
 @section('content')
-<div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap"><div><h1>Welcome, {{ $user->name }}</h1><p class="muted">Your hosting business and billing overview.</p></div><a class="btn" href="{{ route('products.index') }}">Browse services</a></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap"><div><h1>Welcome, {{ $user->name }}</h1><p class="muted">Your hosting business and billing overview.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{{ route('products.index') }}">Browse services</a>@if($isAdmin)<a class="btn btn-light" href="{{ route('admin.products.index') }}">Manage products</a>@endif</div></div>
 <section class="grid" style="margin:22px 0">
 @foreach([['Products',$productCount],['Orders',$orderCount],['Unpaid invoices',$invoiceCount],['Active services',$serviceCount]] as [$label,$value])
 <div class="card"><div class="muted">{{ $label }}</div><div style="font-size:30px;font-weight:900;margin-top:8px">{{ $value }}</div></div>
