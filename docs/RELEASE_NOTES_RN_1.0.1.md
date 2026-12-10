@@ -33,3 +33,14 @@ Review the migration state before running any migration. No new database migrati
 
 ## Verification status
 Repository changes are committed. PHP lint, Laravel route boot, browser testing and live hosting/payment tests have not been executed in the remote hosting environment. Do not treat this build as production-certified until those checks pass.
+
+
+## Additional admin operations modules
+- Orders: searchable, status-filtered order register with client and item summary.
+- Invoices: searchable invoice register with due date, status and total.
+- Transactions: searchable payment ledger with gateway/method, invoice and status context.
+- Services: searchable customer service register with product, domain/server, lifecycle status and next due date.
+- Reports: date-range summary for order, invoice and new-client counts; completed payment totals are grouped by currency to avoid mixing currencies.
+- These modules use the existing platform tables; no new migration is introduced by this change.
+- Domain registration, ticketing, tax reports, addon installation and platform/SMTP settings remain planned and are not active functionality yet.
+- Verification remains pending on the target hosting server: run PHP lint, `php artisan route:list`, then browser checks after deployment.
