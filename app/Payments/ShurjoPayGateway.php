@@ -100,7 +100,7 @@ class ShurjoPayGateway implements PaymentGateway
         $host = is_string($checkoutUrl) ? parse_url($checkoutUrl, PHP_URL_HOST) : null;
 
         if (! is_string($checkoutUrl) || ! filter_var($checkoutUrl, FILTER_VALIDATE_URL)
-            || ! is_string($host) || ! str_ends_with(strtolower($host), 'shurjopayment.com')) {
+            || ! is_string($host) || (strtolower($host) !== 'shurjopayment.com' && ! str_ends_with(strtolower($host), '.shurjopayment.com'))) {
             throw new RuntimeException('ShurjoPay did not return a valid checkout URL.');
         }
 
