@@ -64,8 +64,9 @@ class InstallerController extends Controller
             'DB_DATABASE' => $data['db_database'],
             'DB_USERNAME' => $data['db_username'],
             'DB_PASSWORD' => $data['db_password'] ?? '',
-            'SESSION_DRIVER' => 'file',\n            'SESSION_ENCRYPT' => 'true',
-            'CACHE_STORE' => 'database',
+            'SESSION_DRIVER' => 'file',
+            'SESSION_ENCRYPT' => 'true',
+            'CACHE_STORE' => 'file',
             'QUEUE_CONNECTION' => 'database',
             'MAIL_MAILER' => 'log',
             'PLATFORM_ADMIN_NAME' => $data['admin_name'],
@@ -107,10 +108,12 @@ class InstallerController extends Controller
                 'database.connections.mysql.database' => $data['db_database'],
                 'database.connections.mysql.username' => $data['db_username'],
                 'database.connections.mysql.password' => $data['db_password'] ?? '',
-                'session.driver' => 'file',\n                'session.encrypt' => true,
+                'session.driver' => 'file',
+                'session.encrypt' => true,
             ]);
 
-            app()->forgetInstance('encrypter');\n            DB::purge('mysql');
+            app()->forgetInstance('encrypter');
+            DB::purge('mysql');
             DB::connection('mysql')->getPdo();
 
             $schema = DB::connection('mysql')->getSchemaBuilder();
