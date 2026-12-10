@@ -156,7 +156,7 @@
 
    <div class="admin-menu-group {{ request()->routeIs('admin.servers.*','admin.services.*') ? 'is-open' : '' }}">
     <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.servers.*','admin.services.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.servers.*','admin.services.*') ? 'true' : 'false' }}"><span class="nav-icon">▤</span><span class="menu-label">Infrastructure</span><span class="menu-chevron">⌄</span></button>
-    <div class="admin-submenu"><a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}">Servers</a><a href="{{ route('admin.services.index') }}" class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}">All Services</a><span class="admin-submenu-disabled">Provisioning Modules <small>Planned</small></span><span class="admin-submenu-disabled">Server Usage <small>Planned</small></span></div>
+    <div class="admin-submenu"><a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}">Servers</a><a href="{{ route('admin.server-groups.index') }}" class="{{ request()->routeIs('admin.server-groups.*') ? 'active' : '' }}">Server Groups</a><a href="{{ route('admin.services.index') }}" class="{{ request()->routeIs('admin.services.*') ? 'active' : '' }}">All Services</a><span class="admin-submenu-disabled">Provisioning Modules <small>Planned</small></span><span class="admin-submenu-disabled">Server Usage <small>Planned</small></span></div>
    </div>
 
    <div class="admin-menu-group">
