@@ -1,14 +1,15 @@
 <?php
 
-use App\\Http\\Controllers\\AuthController;
-use App\\Http\\Controllers\\Admin\\PaymentReviewController;
-use App\\Http\\Controllers\\Admin\\PaymentMethodController;
-use App\\Http\\Controllers\\Admin\\ProductController as AdminProductController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\OrderController;
-use App\\Http\\Controllers\\PaymentController;
-use App\\Http\\Controllers\\ProductController;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\PaymentReviewController;
+use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ShurjoPayController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class)->middleware('auth')->name('dashboard');
 
@@ -33,9 +34,13 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
 });
 
+Route::get('/payments/shurjopay/return', [ShurjoPayController::class, 'callback'])->name('payments.shurjopay.callback');
+Route::post('/payments/shurjopay/ipn', [ShurjoPayController::class, 'ipn'])->name('payments.shurjopay.ipn');
+
 Route::middleware('auth')->group(function (): void {
     Route::get('/products/{product}/order', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/products/{product}/order', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/invoices/{invoice}/pay', [PaymentController::class, 'create'])->name('payments.create');
     Route::post('/invoices/{invoice}/pay', [PaymentController::class, 'store'])->name('payments.store');
+    Route::post('/invoices/{invoice}/shurjopay/{paymentMethod}', [ShurjoPayController::class, 'checkout'])->name('payments.shurjopay.checkout');
 });
