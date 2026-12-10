@@ -42,6 +42,7 @@ class ServerController extends Controller
             'hostname' => $data['hostname'],
             'port' => $data['port'],
             'panel_type' => $data['panel_type'],
+            'module_name' => 'whm',
             'username' => $data['username'],
             'credentials' => ['api_token' => $data['api_token']],
             'status' => 'active',
