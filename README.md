@@ -27,7 +27,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Admin-only payment approval/rejection with invoice paid-balance reconciliation.
 - Encrypted model casts for service credentials and payment-method credentials.
 - cPanel/WHM server registry with encrypted API tokens and connection testing.
-- Paid-invoice automatic cPanel provisioning for Shared/Reseller Hosting products: server/package mapping, customer domain capture, queued account creation, retry/backoff, duplicate-domain checks and encrypted service credentials.
+- Paid-invoice automatic cPanel provisioning for Shared/Reseller Hosting products: server/package mapping, customer domain capture, queued account creation, retry/backoff, duplicate-domain checks, encrypted service credentials and owner-only cPanel login details on the dashboard.
 - ShurjoPay sandbox method is auto-seeded with the official public test credentials; checkout and server-side verification flow are implemented. Live credentials are not enabled.
 - Laravel deployment/setup guide.
 
