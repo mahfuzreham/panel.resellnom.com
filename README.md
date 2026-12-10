@@ -32,7 +32,9 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Laravel deployment/setup guide.
 
 ## Setup
+Open `https://YOUR-DOMAIN/install` after uploading the application and pointing the domain document root to `public/`. Complete the wizard using a newly created empty MySQL/MariaDB database and create the first administrator. The installer writes `.env`, generates `APP_KEY`, runs migrations and seeders, then creates `storage/app/installed.lock` to lock itself.
+
 See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
+This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI and production hardening remain outstanding.
