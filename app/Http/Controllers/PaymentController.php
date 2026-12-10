@@ -18,7 +18,9 @@ class PaymentController extends Controller
     {
         abort_unless($invoice->user_id === request()->user()->id, 404);
         abort_unless(in_array($invoice->status, ['unpaid','partially_paid','overdue'], true), 422);
-        $methods = PaymentMethod::where('status', 'active')->where(function ($query) use ($invoice): void {\n            $query->whereNull('currencies')->orWhereJsonContains('currencies', $invoice->currency);\n        })->orderBy('sort_order')->get();
+        $methods = PaymentMethod::where('status', 'active')->where(function ($query) use ($invoice): void {
+            $query->whereNull('currencies')->orWhereJsonContains('currencies', $invoice->currency);
+        })->orderBy('sort_order')->get();
         return view('payments.create', compact('invoice', 'methods'));
     }
 
