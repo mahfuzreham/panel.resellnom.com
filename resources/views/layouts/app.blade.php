@@ -76,6 +76,20 @@
 @media(max-width:760px){.whmcs-widget-grid{grid-template-columns:1fr}.whmcs-rightbar{grid-template-columns:1fr}.whmcs-heading{align-items:flex-start;flex-direction:column}.billing-grid{grid-template-columns:repeat(2,1fr)}.billing-grid div:nth-child(2){border-right:0}.billing-grid div:nth-child(-n+2){border-bottom:1px solid #444}.whmcs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.whmcs-kpis{grid-template-columns:1fr 1fr;gap:8px}.whmcs-kpi{min-height:82px;padding:11px}.whmcs-kpi strong{font-size:24px}.whmcs-kpi span{font-size:10px}.billing-grid b{font-size:15px}}
 
+
+/* WHMCS-style collapsible sidebar dropdown menus */
+.admin-menu-group{display:flex;flex-direction:column;gap:2px}
+.admin-menu-toggle{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;border:0;border-radius:5px;background:transparent;color:#c8c8c8;text-align:left;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
+.admin-menu-toggle:hover,.admin-menu-toggle.active{background:#343434;color:#fff}
+.admin-menu-toggle .nav-icon{width:19px;text-align:center;font-size:15px}
+.admin-menu-toggle .menu-label{flex:1}
+.admin-menu-toggle .menu-chevron{font-size:17px;color:#9ca3af;transition:transform .18s}
+.admin-menu-group.is-open .menu-chevron{transform:rotate(180deg)}
+.admin-submenu{display:none;padding:2px 0 5px 31px}
+.admin-menu-group.is-open .admin-submenu{display:flex;flex-direction:column;gap:2px}
+.admin-submenu a{display:block;padding:8px 10px;border-left:2px solid #4b5563;border-radius:0 4px 4px 0;color:#aaa;font-size:12px;text-decoration:none}
+.admin-submenu a:hover,.admin-submenu a.active{background:#343434;border-left-color:#2581b7;color:#fff}
+
 </style>
 </head>
 <body>
@@ -88,23 +102,32 @@
   <nav class="admin-nav">
    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="nav-icon">▦</span> Overview</a>
   </nav>
-  <div class="admin-side-label">Customers</div>
+
+  <div class="admin-side-label">Management</div>
   <nav class="admin-nav">
-   <a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}"><span class="nav-icon">♙</span> Clients</a>
+   <div class="admin-menu-group {{ request()->routeIs('admin.clients.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.clients.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}"><span class="nav-icon">♙</span><span class="menu-label">Clients</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">All Clients</a></div>
+   </div>
+
+   <div class="admin-menu-group {{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'true' : 'false' }}"><span class="nav-icon">▣</span><span class="menu-label">Billing & Commerce</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu">
+     <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">Products & Services</a>
+     <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Payment Review</a>
+     <a href="{{ route('admin.payment-methods.index') }}" class="{{ request()->routeIs('admin.payment-methods.*') ? 'active' : '' }}">Payment Gateways</a>
+    </div>
+   </div>
+
+   <div class="admin-menu-group {{ request()->routeIs('admin.servers.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.servers.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.servers.*') ? 'true' : 'false' }}"><span class="nav-icon">▤</span><span class="menu-label">Infrastructure</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}">Servers</a></div>
+   </div>
   </nav>
-  <div class="admin-side-label">Billing & commerce</div>
+
+  <div class="admin-side-label">Customer Area</div>
   <nav class="admin-nav">
-   <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><span class="nav-icon">▣</span> Products & services</a>
-   <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}"><span class="nav-icon">⇄</span> Payment review</a>
-   <a href="{{ route('admin.payment-methods.index') }}" class="{{ request()->routeIs('admin.payment-methods.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Payment gateways</a>
-  </nav>
-  <div class="admin-side-label">Infrastructure</div>
-  <nav class="admin-nav">
-   <a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}"><span class="nav-icon">▤</span> Servers</a>
-  </nav>
-  <div class="admin-side-label">Customer area</div>
-  <nav class="admin-nav">
-   <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View client portal</a>
+   <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View Client Portal</a>
   </nav>
   <div style="margin:26px 9px 0;padding:13px;border:1px solid #ffffff18;border-radius:10px;color:#91a2bb;font-size:11px;line-height:1.6">
    <strong style="color:#e5edf8">ResellNom Billing</strong><br>{{ config('platform.version', 'RN 1.0.1') }} · Administration
@@ -142,6 +165,15 @@
  const root=document.documentElement, key='resellnom-theme';
  let saved='light'; try{saved=localStorage.getItem(key)||'light'}catch(e){}
  root.dataset.theme=saved==='dark'?'dark':'light';
+
+ document.querySelectorAll('.admin-menu-toggle').forEach(button=>{
+  button.addEventListener('click',()=>{
+   const group=button.closest('.admin-menu-group');
+   const open=group.classList.toggle('is-open');
+   button.setAttribute('aria-expanded',String(open));
+  });
+ });
+
  document.querySelectorAll('#theme-toggle').forEach(button=>{
   const update=()=>{button.textContent=root.dataset.theme==='dark'?'☀ Light':'☾ Dark';button.setAttribute('aria-pressed',String(root.dataset.theme==='dark'))};
   update();button.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(key,root.dataset.theme)}catch(e){}update()});
