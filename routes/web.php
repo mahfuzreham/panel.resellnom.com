@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ServerController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -29,6 +30,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
+    Route::get('/orders', [OperationsController::class, 'orders'])->name('orders.index');
+    Route::get('/invoices', [OperationsController::class, 'invoices'])->name('invoices.index');
+    Route::get('/transactions', [OperationsController::class, 'transactions'])->name('transactions.index');
+    Route::get('/services', [OperationsController::class, 'services'])->name('services.index');
+    Route::get('/reports', [OperationsController::class, 'reports'])->name('reports.index');
     Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
     Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
     Route::post('/clients/{client}/status', [ClientController::class, 'updateStatus'])->name('clients.status');
