@@ -3,12 +3,18 @@
   "name": "resellnom/hosting-billing-platform",
   "type": "project",
   "description": "Standalone WHMCS alternative for hosting, domains, VPS and dedicated server billing automation.",
-  "keywords": ["hosting", "billing", "domains", "whmcs-alternative"],
+  "keywords": [
+    "hosting",
+    "billing",
+    "domains",
+    "whmcs-alternative"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.2",
     "laravel/framework": "^12.0",
-    "laravel/tinker": "^2.10"
+    "laravel/tinker": "^2.10",
+    "ext-bcmath": "*"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
