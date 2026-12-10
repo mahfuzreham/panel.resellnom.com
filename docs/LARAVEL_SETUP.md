@@ -29,6 +29,16 @@ The `standalone-whmcs-platform` branch contains the Laravel application and cust
 
 Uploaded proof files are stored on Laravel's private local disk, not in the public web directory. Do not expose the storage directory through a public symlink.
 
+## Payment gateway adapter foundation
+
+A provider-neutral contract is now available at `App\\Contracts\\Payments\\PaymentGateway`, with normalized checkout and verified-payment data objects. `App\\Payments\\GatewayManager` resolves only trusted adapter classes registered in `config/payment_gateways.php`.
+
+- Register an adapter class under `payment_gateways.drivers`; do not accept class names from user input or database values.
+- Implement `createCheckout()` and `verifyCallback()`. The latter must validate the provider's signature/authenticity and confirm payment status server-to-server before returning success.
+- Store provider secrets in the `PaymentMethod.credentials` attribute; it is encrypted by Laravel's Eloquent cast. Keep `APP_KEY` stable and backed up, because losing it makes encrypted credentials unreadable.
+- Use transaction IDs as provider idempotency keys where supported. Reconcile callback amount and currency against the locked invoice before marking a transaction complete.
+- No live provider adapter is registered yet. The current customer-facing workflow remains manual verification. Do not enter production API keys until a provider adapter has been implemented and sandbox-tested.
+
 ## Production
 - Point the domain document root to Laravel's `public/` directory.
 - Set APP_ENV=production and APP_DEBUG=false; use HTTPS and a dedicated least-privilege database user.
@@ -42,4 +52,4 @@ Uploaded proof files are stored on Laravel's private local disk, not in the publ
 The old native-PHP SQL schema and Laravel migrations are different schema generations. Use a fresh, dedicated database for Laravel. Do not run old SQL schema or migration scripts against it. Design and test any legacy data migration separately.
 
 ## Current validation status
-No Composer install, migration execution, PHP lint, automated test, browser test or deployment was performed by the assistant. Run these in a staging environment before production. Manual payment review is implemented as application code, but live gateway API integrations and cryptographic callback verification are not implemented.
+No Composer install, migration execution, PHP lint, automated test, browser test or deployment was performed by the assistant. Run these in a staging environment before production. The provider-neutral adapter contract and registry are implemented, but no live gateway adapter, checkout flow or cryptographic callback handler is registered yet.
