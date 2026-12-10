@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\PaymentMethodController;
+use App\Http\Controllers\Admin\ServerController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
@@ -29,7 +30,11 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::get('/payments', [PaymentReviewController::class, 'index'])->name('payments.index');
     Route::get('/payments/{submission}/proof', [PaymentReviewController::class, 'downloadProof'])->name('payments.proof');
     Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');
-    Route::get('/servers', [ServerController::class, 'index'])->name('servers.index');\n    Route::post('/servers', [ServerController::class, 'store'])->name('servers.store');\n    Route::post('/servers/{server}/test', [ServerController::class, 'test'])->name('servers.test');\n    Route::post('/servers/{server}/toggle', [ServerController::class, 'toggle'])->name('servers.toggle');\n    Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
+    Route::get('/servers', [ServerController::class, 'index'])->name('servers.index');
+    Route::post('/servers', [ServerController::class, 'store'])->name('servers.store');
+    Route::post('/servers/{server}/test', [ServerController::class, 'test'])->name('servers.test');
+    Route::post('/servers/{server}/toggle', [ServerController::class, 'toggle'])->name('servers.toggle');
+    Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
     Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
 });
