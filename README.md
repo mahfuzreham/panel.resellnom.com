@@ -1,36 +1,33 @@
-# ResellNom Billing & Automation Platform
+# ResellNom Standalone Hosting & Billing Platform
 
-A standalone WHMCS alternative for selling and managing hosting, domains, VPS, dedicated servers, SSL and configurable digital services.
+A Laravel 12 application intended as an independent WHMCS alternative for selling and managing shared/reseller hosting, domains, VPS, dedicated servers, SSL and configurable digital services.
 
 ## Independence
-- Own application and database.
-- No WHMCS API, WHMCS database, WHMCS hooks or runtime dependency.
-- Provider-neutral adapters for hosting panels, domain registrars, payment gateways and server providers.
-- Admin-managed SMTP, integrations and installable addons.
+- Own application and database; no WHMCS API, database, hooks or runtime dependency.
+- Laravel authentication, Eloquent models, Blade UI, migrations and queues.
+- Provider-neutral adapters for hosting panels, registrars, payment gateways and server providers.
+- Admin-managed SMTP, integrations and future installable addons.
 
-## Planned capabilities
-- Admin panel, staff roles and customer portal.
-- Product catalog, configurable pricing, cart, orders and service management.
-- Invoices, recurring billing, renewals, payment reconciliation, refunds and credit ledger.
-- Hosting provisioning for cPanel/WHM, Plesk, DirectAdmin and custom panels.
-- Multi-registrar domain search, registration, transfer, renewal, restore, DNS and nameserver management.
-- VPS and dedicated server lifecycle integrations.
-- Configurable payment gateways, SMTP accounts, REST API and signed webhooks.
-- Addon manager with versioned packages, permissions, settings and migrations.
-- Support tickets, knowledgebase, audit logs, security events and system health.
-
-## Technology baseline
-- PHP 8.2+ (current repository foundation is native PHP with PDO; a framework migration is a separate architectural decision)
+## Technology
+- Laravel 12 / PHP 8.2+
 - MySQL 8+ or compatible MariaDB
-- Bootstrap 5 and JavaScript
-- Queue worker and scheduler integration (to be implemented)
-- Versioned REST API and signed webhooks
+- Responsive Blade UI
+- Laravel queues, scheduler and REST API foundation
+- BCMath for precise monetary calculations
 
-## Architecture
-See [Standalone Platform Architecture](docs/PLATFORM_ARCHITECTURE.md) for the data model, adapter contracts, billing invariants, security requirements, delivery phases and acceptance criteria.
+## Implemented foundation
+- Laravel 12 Composer project and Artisan entrypoint.
+- Laravel bootstrap, routes, environment template and core configuration.
+- Laravel database migration for users, products, orders, invoices, payments, servers, services, queue/cache/session tables.
+- Customer registration, login and logout.
+- Customer-facing product catalog and order-to-invoice creation.
+- Admin product catalog create/list screens.
+- Dashboard overview for customers and admin/staff.
+- Encrypted service credential model casting.
+- Laravel deployment/setup guide.
+
+## Setup
+See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-The `standalone-whmcs-platform` branch now includes the billing schema migration, customer self-registration, an admin product-catalog screen, and provider-neutral payment/hosting adapter contracts. This is an early development milestone, not a completed or production-ready billing application. The current repository is a native PHP/PDO application; no Laravel conversion has been performed.
-
-## Deployment
-Apply `database/migrations/004_standalone_billing_core.sql` to the platform database after the existing `database/schema.sql`. Back up the database first. The migration has not yet been executed against your live database; test on staging before production.
+This is an initial Laravel application scaffold. Composer install, migrations, PHP linting, browser testing and deployment have **not** been run in this environment. It is not production-ready yet. Payment gateway integrations and verification, manual payment review, recurring billing, automatic hosting/domain/VPS provisioning, registrar modules, addon manager, support desk, admin roles/permissions and production installer still require implementation and testing.
