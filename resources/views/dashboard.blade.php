@@ -1,43 +1,47 @@
 @extends('layouts.app')
 @section('title','Dashboard')
 @section('content')
-<div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap"><div><h1>Welcome, {{ $user->name }}</h1><p class="muted">Your hosting business and billing overview.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="{{ route('products.index') }}">Browse services</a>@if($isAdmin)<a class="btn btn-light" href="{{ route('admin.products.index') }}">Manage products</a><a class="btn btn-light" href="{{ route('admin.payments.index') }}">Review payments</a><a class="btn btn-light" href="{{ route('admin.payment-methods.index') }}">Payment methods</a><a class="btn btn-light" href="{{ route('admin.servers.index') }}">Hosting servers</a>@endif</div></div>
+<div class="stack" style="justify-content:space-between;margin-bottom:22px">
+ <div><p class="muted" style="font-weight:750;text-transform:uppercase;font-size:11px;letter-spacing:.08em;margin:0 0 7px">Account overview</p><h1>Welcome back, {{ $user->name }}</h1><p class="muted" style="margin:0">Manage your ResellNom services, orders and billing in one place.</p></div>
+ <div class="stack"><a class="btn" href="{{ route('products.index') }}">＋ Browse services</a></div>
+</div>
 <section class="grid" style="margin:22px 0">
-@foreach([['Products',$productCount],['Orders',$orderCount],['Unpaid invoices',$invoiceCount],['Active services',$serviceCount]] as [$label,$value])
-<div class="card"><div class="muted">{{ $label }}</div><div style="font-size:30px;font-weight:900;margin-top:8px">{{ $value }}</div></div>
+@foreach([['Products',$productCount,'Available in catalog'],['Orders',$orderCount,'Your order history'],['Unpaid invoices',$invoiceCount,'Awaiting payment'],['Active services',$serviceCount,'Currently running']] as [$label,$value,$hint])
+<div class="card"><div class="muted" style="font-weight:700">{{ $label }}</div><div style="font-size:32px;font-weight:900;letter-spacing:-1px;margin:7px 0">{{ $value }}</div><div class="muted" style="font-size:12px">{{ $hint }}</div></div>
 @endforeach
 </section>
-<section class="card"><h2>Recent invoices</h2><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:10px">Invoice</th>@if($isAdmin)<th>Customer</th>@endif<th>Status</th><th>Due date</th><th>Total</th><th>Action</th></tr></thead><tbody>
-@forelse($recentInvoices as $invoice)<tr><td style="padding:10px">{{ $invoice->invoice_number }}</td>@if($isAdmin)<td>{{ $invoice->user?->name }}</td>@endif<td>{{ ucfirst($invoice->status) }}</td><td>{{ $invoice->due_date->format('Y-m-d') }}</td><td>{{ $invoice->currency }} {{ number_format((float)$invoice->total,2) }}</td><td>@if(!$isAdmin && in_array($invoice->status,['unpaid','partially_paid','overdue'],true))<a class="btn btn-sm" href="{{ route('payments.create',$invoice) }}">Pay now</a>@endif</td></tr>
-@empty<tr><td colspan="{{ $isAdmin ? 6 : 5 }}" style="padding:12px" class="muted">No invoices yet.</td></tr>@endforelse
-</tbody></table></div></section>
+<section class="card">
+ <div class="stack" style="justify-content:space-between;margin-bottom:14px"><div><h2 style="margin:0">Recent invoices</h2><p class="muted" style="margin:5px 0 0">Track payment status and outstanding balances.</p></div></div>
+ <div class="table-responsive"><table class="table"><thead><tr><th>Invoice</th>@if($isAdmin)<th>Customer</th>@endif<th>Status</th><th>Due date</th><th>Total</th><th>Action</th></tr></thead><tbody>
+ @forelse($recentInvoices as $invoice)
+ <tr><td><strong>{{ $invoice->invoice_number }}</strong></td>@if($isAdmin)<td>{{ $invoice->user?->name }}</td>@endif<td><span class="status status-{{ $invoice->status }}">{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span></td><td>{{ $invoice->due_date?->format('Y-m-d') ?? '—' }}</td><td><strong>{{ $invoice->currency }} {{ number_format((float)$invoice->total,2) }}</strong></td><td>@if(!$isAdmin && in_array($invoice->status,['unpaid','partially_paid','overdue'],true))<a class="btn btn-sm" href="{{ route('payments.create',$invoice) }}">Pay now</a>@else<span class="muted">—</span>@endif</td></tr>
+ @empty<tr><td colspan="{{ $isAdmin ? 6 : 5 }}" class="text-center muted">No invoices yet. Your invoices will appear here.</td></tr>@endforelse
+ </tbody></table></div>
+</section>
 @if(!$isAdmin)
 <section class="card" style="margin-top:18px">
-<h2>Your hosting services</h2>
-<p class="muted">cPanel access details are shown only to the account owner.</p>
-@forelse($recentServices as $service)
-<div style="padding:15px 0;border-top:1px solid #e5eaf1">
-<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-<div><strong>{{ $service->product?->name ?? 'Hosting service' }}</strong><div class="muted">{{ $service->domain ?: 'Domain not set' }}</div></div>
-<div><strong>{{ ucfirst(str_replace('_',' ',$service->status)) }}</strong></div>
-</div>
-@if($service->status === 'active' && $service->server && $service->username)
-<div style="margin-top:12px;padding:12px;background:#f8fafc;border-radius:9px">
-<div><strong>cPanel URL:</strong> <a href="https://{{ preg_replace('/^https?:\/\//i','',$service->server->hostname) }}:2083" target="_blank" rel="noopener">Open cPanel</a></div>
-<div><strong>Username:</strong> {{ $service->username }}</div>
-@if(data_get($service->credentials, 'password'))
-<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Show cPanel password</summary><p style="overflow-wrap:anywhere">{{ data_get($service->credentials, 'password') }}</p></details>
-@endif
-</div>
-@elseif($service->status === 'provision_failed')
-<p class="error">Provisioning needs attention. Please contact support.</p>
-@elseif(in_array($service->status, ['pending','provisioning'], true))
-<p class="muted">Your hosting account is being set up. This page will show the login details when provisioning completes.</p>
-@endif
-</div>
-@empty
-<p class="muted">No hosting services yet.</p>
-@endforelse
+ <h2>Your hosting services</h2><p class="muted">Your cPanel credentials are private and visible only to you.</p>
+ @forelse($recentServices as $service)
+ <article style="padding:16px 0;border-top:1px solid var(--border)">
+  <div class="stack" style="justify-content:space-between">
+   <div><strong>{{ $service->product?->name ?? 'Hosting service' }}</strong><div class="muted">{{ $service->domain ?: 'Domain not set' }}</div></div>
+   <span class="status status-{{ $service->status }}">{{ ucfirst(str_replace('_',' ',$service->status)) }}</span>
+  </div>
+  @if($service->status === 'active' && $service->server && $service->username)
+  <div style="margin-top:13px;padding:14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px">
+   <div class="stack"><strong>cPanel access</strong><a href="https://{{ preg_replace('/^https?:\\/\\//i','',$service->server->hostname) }}:2083" target="_blank" rel="noopener noreferrer">Open cPanel ↗</a></div>
+   <p style="margin:9px 0 3px"><span class="muted">Username:</span> <strong>{{ $service->username }}</strong></p>
+   @if(data_get($service->credentials, 'password'))
+   <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:750">Show cPanel password</summary><div class="stack" style="margin-top:8px"><code id="cpanel-password-{{ $service->id }}" style="overflow-wrap:anywhere">{{ data_get($service->credentials, 'password') }}</code><button class="btn btn-sm btn-light" type="button" onclick="navigator.clipboard.writeText(document.getElementById('cpanel-password-{{ $service->id }}').textContent).then(()=>this.textContent='Copied')">Copy</button></div></details>
+   @endif
+  </div>
+  @elseif($service->status === 'provision_failed')
+  <p class="error" style="margin:10px 0 0">Provisioning needs attention. Please contact support.</p>
+  @elseif(in_array($service->status, ['pending','provisioning'], true))
+  <p class="muted" style="margin:10px 0 0">Your hosting account is being set up. Login details will appear here when provisioning completes.</p>
+  @endif
+ </article>
+ @empty<p class="muted">You do not have any hosting services yet. Browse the catalog to get started.</p>@endforelse
 </section>
 @endif
 @endsection
