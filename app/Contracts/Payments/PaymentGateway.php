@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Contracts\\Payments;
+namespace App\Contracts\Payments;
 
-use App\\Data\\Payments\\GatewayCheckout;
-use App\\Data\\Payments\\VerifiedGatewayPayment;
-use App\\Models\\PaymentMethod;
-use App\\Models\\Transaction;
-use Illuminate\\Http\\Request;
+use App\Data\Payments\GatewayCheckout;
+use App\Data\Payments\VerifiedGatewayPayment;
+use App\Models\PaymentMethod;
+use App\Models\Transaction;
+use Illuminate\Http\Request;
 
 interface PaymentGateway
 {
