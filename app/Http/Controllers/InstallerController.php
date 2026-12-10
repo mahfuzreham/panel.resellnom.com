@@ -28,16 +28,16 @@ class InstallerController extends Controller
 
         $data = $request->validate([
             'app_name' => ['required', 'string', 'max:100'],
-            'app_url' => ['required', 'url', 'max:255'],
+            'app_url' => ['required', 'url', 'starts_with:https://', 'max:255'],
             'timezone' => ['required', 'timezone'],
-            'db_host' => ['required', 'string', 'max:190'],
+            'db_host' => ['required', 'string', 'max:190', 'regex:/^[A-Za-z0-9._:\\-\\[\\]]+$/'],
             'db_port' => ['required', 'integer', 'between:1,65535'],
             'db_database' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_]+$/'],
-            'db_username' => ['required', 'string', 'max:64'],
+            'db_username' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_.@-]+$/'],
             'db_password' => ['nullable', 'string', 'max:255'],
             'admin_name' => ['required', 'string', 'max:150'],
             'admin_email' => ['required', 'email', 'max:255'],
-            'admin_password' => ['required', 'string', 'min:12', 'confirmed'],
+            'admin_password' => ['required', 'string', 'min:12', 'max:255', 'confirmed'],
         ]);
 
         $envPath = base_path('.env');
