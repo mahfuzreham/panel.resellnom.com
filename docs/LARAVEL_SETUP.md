@@ -73,7 +73,7 @@ The initial automatic provisioning workflow is now implemented for **Shared Host
 6. Run a persistent queue worker: php artisan queue:work --queue=default --tries=5. Jobs retry with backoff. The service record stores provisioning status, attempt count and the latest error. Account passwords and server API tokens are encrypted at rest.
 7. If WHM created an account but the HTTP request timed out, a retry checks the exact domain and generated cPanel username before treating the prior attempt as successful. If a different cPanel account already owns that domain, the app stops instead of overwriting it.
 
-Only enable this for a staging WHM node and test a full payment-to-account lifecycle first. This is an initial cPanel-only release: VPS, dedicated server, Plesk, registrar, suspension/termination automation and customer-facing hosting credential display are not included yet. No live WHM account creation has been executed by the assistant.
+Only enable this for a staging WHM node and test a full payment-to-account lifecycle first. This is an initial cPanel-only release: VPS, dedicated server, Plesk, registrar and suspension/termination automation are not included yet. The service owner can view their provisioned cPanel URL, username and password on their authenticated dashboard. No live WHM account creation has been executed by the assistant.
 
 ## Production
 - Point the domain document root to Laravel's `public/` directory.
