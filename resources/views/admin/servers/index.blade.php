@@ -1,41 +1,46 @@
 @extends('layouts.app')
 @section('title', 'Hosting Servers')
 @section('content')
-<div class="admin-page-heading"><div><h1>Hosting Servers</h1><p>Configure WHM API access, server IP and authoritative nameservers.</p></div></div>
-@if($errors->any())<div class="card" style="border-color:#b94a48;color:#f1b7b5;margin-bottom:16px">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start">
-<section class="card">
-<h2>Add cPanel / WHM Server</h2>
-<form method="post" action="{{ route('admin.servers.store') }}">@csrf
-<label class="label">Server name</label><input class="field" name="name" required value="{{ old('name') }}" placeholder="ResellNom WHM Node 01">
-<label class="label">Hostname (must match SSL certificate)</label><input class="field" name="hostname" required value="{{ old('hostname') }}" placeholder="whm.example.com">
-<label class="label">Server main IP address</label><input class="field" name="ip_address" value="{{ old('ip_address') }}" placeholder="203.0.113.10">
-<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><label class="label">Nameserver 1</label><input class="field" name="nameserver1" value="{{ old('nameserver1') }}" placeholder="ns1.example.com"></div><div><label class="label">Nameserver 2</label><input class="field" name="nameserver2" value="{{ old('nameserver2') }}" placeholder="ns2.example.com"></div></div>
-<label class="label">WHM port</label><input class="field" type="number" name="port" min="1" max="65535" value="{{ old('port',2087) }}" required>
-<label class="label">Panel</label><select class="field" name="panel_type"><option value="cpanel">cPanel / WHM</option></select>
-<label class="label">WHM API username</label><input class="field" name="username" required value="{{ old('username','root') }}">
-<label class="label">WHM API token</label><input class="field" type="password" name="api_token" required autocomplete="new-password">
-<p class="muted" style="font-size:12px">Saving automatically tests the WHM API version endpoint. The token is encrypted at rest. Use a WHM API token, not a cPanel account token.</p>
-<button class="btn" type="submit">Save & Test Connection</button>
-</form>
-</section>
-<section class="card">
-<h2>Configured Servers</h2>
-@forelse($servers as $server)
-<div style="padding:14px 0;border-bottom:1px solid var(--border)">
-<strong>{{ $server->name }}</strong>
-<div class="muted">{{ $server->hostname }}:{{ $server->port }} · {{ strtoupper($server->panel_type) }} · {{ ucfirst($server->status) }}</div>
-<div class="muted">Main IP: {{ $server->ip_address ?: 'Not set' }}</div>
-<div class="muted">Nameservers: {{ $server->nameserver1 ?: '—' }} · {{ $server->nameserver2 ?: '—' }}</div>
-<small class="muted">Last check: {{ $server->last_checked_at?->diffForHumans() ?? 'Not tested' }}</small>
-@if($server->last_check_message)<div class="muted" style="margin-top:5px;overflow-wrap:anywhere">{{ $server->last_check_message }}</div>@endif
-<div class="stack" style="gap:8px;margin-top:10px">
-<form method="post" action="{{ route('admin.servers.test',$server) }}">@csrf<button class="btn btn-light" type="submit">Test Connection</button></form>
-<form method="post" action="{{ route('admin.servers.toggle',$server) }}">@csrf<button class="btn btn-light" type="submit">{{ $server->status==='active'?'Disable':'Enable' }}</button></form>
-</div>
-</div>
-@empty<p class="muted">No servers configured yet.</p>@endforelse
-{{ $servers->links() }}
-</section>
+<style>
+.server-page{--server-muted:var(--muted);max-width:1440px;margin:0 auto}.server-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:22px}.server-hero h1{font-size:28px;margin:0 0 6px}.server-hero p{margin:0;color:var(--muted)}.server-layout{display:grid;grid-template-columns:minmax(300px,.88fr) minmax(420px,1.12fr);gap:20px;align-items:start}.server-panel{border:1px solid var(--border);border-radius:16px;padding:22px;background:var(--card);box-shadow:0 8px 28px rgba(0,0,0,.08)}.server-panel h2{font-size:19px;margin:0 0 18px}.server-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}.server-field{margin-bottom:14px}.server-field .label{display:block;margin-bottom:7px;font-size:13px;font-weight:700}.server-field .field{width:100%;box-sizing:border-box}.server-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.server-help{font-size:12px;color:var(--muted);line-height:1.6;margin:4px 0 16px}.server-list{display:grid;gap:12px}.server-item{border:1px solid var(--border);border-radius:13px;padding:17px;background:rgba(127,127,127,.035)}.server-item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.server-name{font-size:16px;font-weight:800;margin-bottom:5px}.server-host{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.server-badge{font-size:11px;font-weight:800;padding:5px 9px;border-radius:30px;background:rgba(34,197,94,.12);color:#22a06b;white-space:nowrap}.server-badge.off{background:rgba(148,163,184,.16);color:var(--muted)}.server-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.server-meta div{padding:9px 10px;border-radius:9px;background:rgba(127,127,127,.07);min-width:0}.server-meta small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.server-meta strong{display:block;font-size:12px;overflow-wrap:anywhere}.server-check{font-size:12px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}.server-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.server-actions form{margin:0}.server-actions .btn,.server-actions a{font-size:12px;padding:9px 12px;text-decoration:none}.server-empty{text-align:center;padding:30px 12px;color:var(--muted)}@media(max-width:900px){.server-layout{grid-template-columns:1fr}}@media(max-width:520px){.server-panel{padding:16px}.server-two,.server-meta{grid-template-columns:1fr}.server-hero{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="server-page">
+ <div class="server-hero"><div><div class="server-kicker">Infrastructure · Control panel</div><h1>Hosting servers</h1><p>Manage WHM connections, server IPs and nameservers from one place.</p></div><div class="server-kicker">{{ $servers->total() }} configured</div></div>
+ @if(session('status'))<div class="card" style="margin-bottom:16px;border-color:#22a06b;color:#22a06b">{{ session('status') }}</div>@endif
+ @if($errors->any())<div class="card" style="margin-bottom:16px;border-color:#dc6666;color:#dc6666">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+ <div class="server-layout">
+  <section class="server-panel">
+   <div class="server-kicker">New connection</div><h2>Add a cPanel / WHM server</h2>
+   <form method="post" action="{{ route('admin.servers.store') }}">@csrf
+    <div class="server-field"><label class="label">Server name</label><input class="field" name="name" required value="{{ old('name') }}" placeholder="ResellNom WHM Node 01"></div>
+    <div class="server-field"><label class="label">Hostname</label><input class="field" name="hostname" required value="{{ old('hostname') }}" placeholder="whm.example.com"><p class="server-help">Use the hostname covered by the WHM SSL certificate. Do not enter a URL path.</p></div>
+    <div class="server-field"><label class="label">Main server IP</label><input class="field" name="ip_address" value="{{ old('ip_address') }}" placeholder="203.0.113.10"></div>
+    <div class="server-two"><div class="server-field"><label class="label">Nameserver 1</label><input class="field" name="nameserver1" value="{{ old('nameserver1') }}" placeholder="ns1.example.com"></div><div class="server-field"><label class="label">Nameserver 2</label><input class="field" name="nameserver2" value="{{ old('nameserver2') }}" placeholder="ns2.example.com"></div></div>
+    <div class="server-two"><div class="server-field"><label class="label">WHM port</label><input class="field" type="number" name="port" min="1" max="65535" value="{{ old('port',2087) }}" required></div><div class="server-field"><label class="label">Panel type</label><select class="field" name="panel_type"><option value="cpanel">cPanel / WHM</option></select></div></div>
+    <div class="server-field"><label class="label">WHM API username</label><input class="field" name="username" required value="{{ old('username','root') }}"></div>
+    <div class="server-field"><label class="label">WHM API token</label><input class="field" type="password" name="api_token" required autocomplete="new-password" placeholder="Paste WHM API token"></div>
+    <p class="server-help">Saving automatically tests the WHM API. API tokens are encrypted at rest. Use a WHM API token, not a cPanel account token.</p>
+    <button class="btn" type="submit">Save server &amp; test</button>
+   </form>
+  </section>
+  <section class="server-panel">
+   <div class="server-kicker">Your infrastructure</div><h2>Configured servers</h2>
+   <div class="server-list">
+   @forelse($servers as $server)
+    <article class="server-item">
+     <div class="server-item-top"><div><div class="server-name">{{ $server->name }}</div><div class="server-host">{{ $server->hostname }}:{{ $server->port }} · {{ strtoupper($server->panel_type) }}</div></div><span class="server-badge {{ $server->status !== 'active' ? 'off' : '' }}">{{ ucfirst($server->status) }}</span></div>
+     <div class="server-meta"><div><small>Main IP</small><strong>{{ $server->ip_address ?: 'Not configured' }}</strong></div><div><small>Nameservers</small><strong>{{ $server->nameserver1 ?: '—' }} · {{ $server->nameserver2 ?: '—' }}</strong></div></div>
+     <div class="server-check">Last checked: {{ $server->last_checked_at?->diffForHumans() ?? 'Never' }}<br>{{ $server->last_check_message ?: 'No connection test has been run.' }}</div>
+     <div class="server-actions">
+      <a class="btn btn-light" href="{{ route('admin.servers.edit',$server) }}">Edit server</a>
+      <form method="post" action="{{ route('admin.servers.test',$server) }}">@csrf<button class="btn btn-light" type="submit">Test connection</button></form>
+      <form method="post" action="{{ route('admin.servers.toggle',$server) }}">@csrf<button class="btn btn-light" type="submit">{{ $server->status==='active'?'Disable':'Enable' }}</button></form>
+     </div>
+    </article>
+   @empty<div class="server-empty">No servers yet. Add your first WHM server using the form.</div>@endforelse
+   </div>
+   <div style="margin-top:16px">{{ $servers->links() }}</div>
+  </section>
+ </div>
 </div>
 @endsection
