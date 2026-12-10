@@ -101,12 +101,15 @@ class ShurjoPayController extends Controller
             abort_unless(hash_equals($locked->transaction_id, $verified->transactionReference), 422, 'Payment reference mismatch.');
 
             if (! $verified->successful) {
-                $locked->status = 'failed';
-                $locked->verified_at = now();
-                $locked->save();
+                if ($verified->final) {
+                    $locked->status = 'failed';
+                    $locked->verified_at = now();
+                    $locked->save();
+                }
                 return;
             }
 
+            abort_unless(hash_equals((string) $locked->gateway_reference, (string) $verified->providerReference), 422, 'ShurjoPay order reference mismatch.');
             abort_unless(strtoupper($locked->currency) === strtoupper($verified->currency), 422, 'Payment currency mismatch.');
             abort_unless(is_numeric($verified->amount) && bccomp($locked->amount, $verified->amount, 2) === 0, 422, 'Payment amount mismatch.');
 
