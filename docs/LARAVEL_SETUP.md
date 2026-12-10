@@ -11,13 +11,13 @@ The `standalone-whmcs-platform` branch contains the Laravel application and cust
 
 ## Installation
 1. Clone and checkout `standalone-whmcs-platform`.
-2. Run `composer install`.
-3. Copy `.env.example` to `.env`.
-4. Create a dedicated empty database and configure DB_* values.
-5. Set a strong APP_KEY using `php artisan key:generate`.
-6. Set PLATFORM_ADMIN_EMAIL and PLATFORM_ADMIN_PASSWORD in .env before seeding. Never commit .env.
-7. Run `php artisan migrate --seed`. The seeder creates an active **ShurjoPay Sandbox** payment method using ShurjoPay's published public test credentials. If the database was already seeded before this change, run `php artisan db:seed` once.
-8. Run `php artisan serve` for local development.
+2. Run `composer install --no-dev --optimize-autoloader` for production.
+3. Point the domain document root to the project's `public/` directory and enable HTTPS.
+4. Create a dedicated empty MySQL/MariaDB database and a database user with full privileges on that database.
+5. Open `https://YOUR-DOMAIN/install` and complete the WHMCS-style setup wizard. Enter the app URL, timezone, database details and first administrator credentials.
+6. The installer generates `APP_KEY`, writes production `.env` settings, tests the DB connection, runs migrations and seeders, removes the temporary plaintext admin password from `.env`, and creates `storage/app/installed.lock`.
+7. The installer is locked after success. Do not delete `storage/app/installed.lock` or expose `.env`, `storage`, or the project root through the web server.
+8. The seeder creates an active **ShurjoPay Sandbox** payment method using ShurjoPay's published public test credentials. Complete sandbox testing before accepting live payments.
 
 ## Manual billing workflow
 1. Sign in as the seeded admin and open **Payment methods** from the dashboard.
