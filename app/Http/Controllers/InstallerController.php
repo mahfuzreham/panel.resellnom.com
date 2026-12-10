@@ -152,6 +152,7 @@ class InstallerController extends Controller
             return redirect()->route('login')->with('status', 'Installation completed. Sign in with the administrator account you created.');
         } catch (Throwable $e) {
             report($e);
+            if ($previousEnv === null) {
                 @unlink($envPath);
             } else {
                 file_put_contents($envPath, $previousEnv, LOCK_EX);
