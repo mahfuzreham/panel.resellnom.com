@@ -18,7 +18,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 ## Implemented foundation
 - Laravel 12 Composer project, Artisan entrypoint, bootstrap, routes and core configuration.
 - Core schema for users, products, orders, invoices, transactions, payment methods, servers, services, queues, cache and sessions.
-- Customer registration, login and logout.
+- WHMCS-style first-run web installer at `/install`: app URL/timezone, MySQL connection, administrator creation, automatic Laravel migrations/seeding, production defaults and a persistent install lock.\n- Customer registration, login and logout.
 - Customer product catalog and order-to-invoice creation.
 - Admin product catalog create/list screens.
 - Customer dashboard and invoice payment entry point.
