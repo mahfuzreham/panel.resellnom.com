@@ -30,12 +30,11 @@ class WhmApiClient
                 'Accept' => 'application/json',
             ])
             ->timeout(20);
-        $url = 'https://'.$host.':'.$this->server->port.'/json-api/'.$function;
-        $query = ['api.version' => 1, ...$params];
+        $url = 'https://'.$host.':'.$this->server->port.'/json-api/'.$function.'?api.version=1';
         // Account passwords must be sent in the HTTPS request body, never in the URL/query string.
         $response = strtoupper($method) === 'POST'
-            ? $client->asForm()->post($url, $query)
-            : $client->get($url, $query);
+            ? $client->asForm()->post($url, $params)
+            : $client->get($url, $params);
 
         if (! $response->successful()) {
             throw new RuntimeException('WHM API HTTP '.$response->status().': '.$response->body());
