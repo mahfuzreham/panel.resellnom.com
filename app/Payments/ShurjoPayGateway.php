@@ -75,7 +75,7 @@ class ShurjoPayGateway implements PaymentGateway
             'return_url' => $callback,
             'cancel_url' => $callback,
             'store_id' => (string) $auth['store_id'],
-            'amount' => number_format((float) $transaction->amount, 2, '.', ''),
+            'amount' => bcadd((string) $transaction->amount, '0', 2),
             'order_id' => $transaction->transaction_id,
             'currency' => $transaction->currency,
             'customer_name' => $user->name,
@@ -96,7 +96,7 @@ class ShurjoPayGateway implements PaymentGateway
             ->throw()
             ->json();
 
-        $checkoutUrl = $response['checkout_url'] ?? null;
+        if (! is_array($response)) {\n            throw new RuntimeException('ShurjoPay checkout returned an invalid response.');\n        }\n\n        $checkoutUrl = $response['checkout_url'] ?? null;
         $host = is_string($checkoutUrl) ? parse_url($checkoutUrl, PHP_URL_HOST) : null;
 
         if (! is_string($checkoutUrl) || ! filter_var($checkoutUrl, FILTER_VALIDATE_URL)
