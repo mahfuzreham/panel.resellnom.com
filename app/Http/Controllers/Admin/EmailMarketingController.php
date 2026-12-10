@@ -40,6 +40,21 @@ class EmailMarketingController extends Controller
         return redirect()->route('admin.email-marketing.index')->with('status','Email campaign saved as draft.');
     }
 
+    public function test(Request $request, EmailCampaign $campaign): RedirectResponse
+    {
+        $this->guard($request);
+        $data = $request->validate(['test_email'=>['required','email','max:255']]);
+        CompanySettingsController::applyMailConfig();
+        try {
+            Mail::html($campaign->body_html, function ($message) use ($data, $campaign): void {
+                $message->to($data['test_email'])->subject('[TEST] '.$campaign->subject);
+            });
+            return back()->with('status','Test campaign email sent to '.$data['test_email'].'.');
+        } catch (Throwable $e) {
+            return back()->withErrors(['campaign'=>'Test email failed: '.mb_substr($e->getMessage(),0,500)]);
+        }
+    }
+
     public function send(Request $request, EmailCampaign $campaign): RedirectResponse
     {
         $this->guard($request);
