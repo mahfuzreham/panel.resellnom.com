@@ -86,6 +86,7 @@ class ShurjoPayGateway implements PaymentGateway
             'customer_post_code' => $credentials['customer_post_code'] ?? '1200',
             'client_ip' => request()->ip(),
             'customer_country' => 'BD',
+            'intent' => 'Sale',
             'value1' => (string) $invoice->invoice_number,
             'value2' => (string) $transaction->id,
         ];
