@@ -164,9 +164,13 @@
     <div class="admin-submenu"><span class="admin-submenu-disabled">Module Manager <small>Planned</small></span><span class="admin-submenu-disabled">Payment Modules <small>Planned</small></span><span class="admin-submenu-disabled">Registrar Modules <small>Planned</small></span></div>
    </div>
 
-   <div class="admin-menu-group">
-    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">⚙</span><span class="menu-label">Configuration</span><span class="menu-chevron">⌄</span></button>
-    <div class="admin-submenu"><span class="admin-submenu-disabled">General Settings <small>Planned</small></span><span class="admin-submenu-disabled">Staff & Permissions <small>Planned</small></span><span class="admin-submenu-disabled">Email & SMTP <small>Planned</small></span><span class="admin-submenu-disabled">Automation Settings <small>Planned</small></span></div>
+   <div class="admin-menu-group {{ request()->routeIs('admin.email-marketing.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.email-marketing.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.email-marketing.*') ? 'true' : 'false' }}"><span class="nav-icon">✉</span><span class="menu-label">Email Marketing</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><a href="{{ route('admin.email-marketing.index') }}" class="{{ request()->routeIs('admin.email-marketing.*') ? 'active' : '' }}">Campaigns</a></div>
+   </div>
+   <div class="admin-menu-group {{ request()->routeIs('admin.settings.company*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.settings.company*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.settings.company*') ? 'true' : 'false' }}"><span class="nav-icon">⚙</span><span class="menu-label">Configuration</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><a href="{{ route('admin.settings.company') }}" class="{{ request()->routeIs('admin.settings.company*') ? 'active' : '' }}">Company Setup & SMTP</a><span class="admin-submenu-disabled">Staff & Permissions <small>Planned</small></span><span class="admin-submenu-disabled">Automation Settings <small>Planned</small></span></div>
    </div>
   </nav>
 
