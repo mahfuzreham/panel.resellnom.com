@@ -7,6 +7,9 @@
 <div class="install-shell">
  <section class="install-hero"><div style="font-weight:900;letter-spacing:.1em;color:#93c5fd;font-size:12px">RESELLNOM · SETUP WIZARD</div><h1>Welcome to your new billing platform</h1><p>Complete these steps to configure your application, connect its database and create your administrator account.</p></section>
  @if($errors->has('installer'))<div class="alert alert-danger">{{ $errors->first('installer') }}</div>@endif
+ <section class="card" style="margin-bottom:16px"><div class="install-step"><span>✓</span> PHP server requirements</div><div class="install-grid">
+ @foreach($requirements as $label => $passed)<div class="install-field"><span class="form-label">{{ $label }}</span> <strong style="color:{{ $passed ? '#15803d' : (str_contains($label, 'recommended') ? '#b45309' : '#dc2626') }}">{{ $passed ? '✓ Enabled' : (str_contains($label, 'recommended') ? 'Optional' : '✕ Missing') }}</strong></div>@endforeach
+ </div><p class="install-note" style="margin-top:14px">All required PHP extensions must be enabled before installation. GD and Zip are recommended, but optional.</p></section>
  <form method="POST" action="{{ route('install.run') }}">@csrf
  <section class="card" style="margin-bottom:16px"><div class="install-step"><span>1</span> Application settings</div><div class="install-grid">
  <div class="install-field full"><label class="form-label">Platform / company name</label><input class="form-control" name="app_name" value="{{ old('app_name','ResellNom Billing Platform') }}" required maxlength="100">@error('app_name')<p class="error">{{ $message }}</p>@enderror</div>
