@@ -35,7 +35,7 @@ class PaymentController extends Controller
             'proof' => ['nullable','file','mimes:jpg,jpeg,png,pdf,webp','max:5120'],
             'notes' => ['nullable','string','max:1000'],
         ]);
-        $method = PaymentMethod::where('status','active')->where(function ($query) use ($invoice): void {
+        $method = PaymentMethod::where('adapter', 'manual')->where('status','active')->where(function ($query) use ($invoice): void {
             $query->whereNull('currencies')->orWhereJsonContains('currencies', $invoice->currency);
         })->findOrFail($data['payment_method_id']);
 
