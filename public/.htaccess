@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Route legacy standalone PHP endpoints through Laravel; only index.php executes.
+    RewriteCond %{REQUEST_URI} !/index\\.php$
+    RewriteRule \\.php$ index.php [L]
+
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
