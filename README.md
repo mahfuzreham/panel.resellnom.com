@@ -20,17 +20,17 @@ A standalone WHMCS alternative for selling and managing hosting, domains, VPS, d
 - Support tickets, knowledgebase, audit logs, security events and system health.
 
 ## Technology baseline
-- Laravel 12 / PHP 8.3+
+- PHP 8.2+ (current repository foundation is native PHP with PDO; a framework migration is a separate architectural decision)
 - MySQL 8+ or compatible MariaDB
 - Bootstrap 5 and JavaScript
-- Laravel queues and scheduler
+- Queue worker and scheduler integration (to be implemented)
 - Versioned REST API and signed webhooks
 
 ## Architecture
 See [Standalone Platform Architecture](docs/PLATFORM_ARCHITECTURE.md) for the data model, adapter contracts, billing invariants, security requirements, delivery phases and acceptance criteria.
 
 ## Development status
-The `standalone-whmcs-platform` branch establishes the standalone product direction and architecture baseline. This is not yet a completed or production-ready billing application; implementation and integration testing are the next steps.
+The `standalone-whmcs-platform` branch now includes the billing schema migration, customer self-registration, an admin product-catalog screen, and provider-neutral payment/hosting adapter contracts. This is an early development milestone, not a completed or production-ready billing application. The current repository is a native PHP/PDO application; no Laravel conversion has been performed.
 
 ## Deployment
-A production deployment guide will be added after the Laravel application foundation, installer, queue worker and scheduler are implemented.
+Apply `database/migrations/004_standalone_billing_core.sql` to the platform database after the existing `database/schema.sql`. Back up the database first. The migration has not yet been executed against your live database; test on staging before production.
