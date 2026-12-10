@@ -143,7 +143,8 @@ class ShurjoPayGateway implements PaymentGateway
             amount: (string) ($response['amount'] ?? ''),
             currency: strtoupper((string) ($response['currency'] ?? '')),
             providerReference: (string) ($response['order_id'] ?? $providerOrderId),
-            failureReason: $successful ? null : (string) ($response['sp_message'] ?? $response['sp_massage'] ?? 'Payment was not successful.'),\n            final: $successful || in_array($code, ['1001', '1002'], true) || in_array(strtolower((string) ($response['transaction_status'] ?? '')), ['failed', 'cancelled', 'declined'], true),
+            failureReason: $successful ? null : (string) ($response['sp_message'] ?? $response['sp_massage'] ?? 'Payment was not successful.'),
+            final: $successful || in_array($code, ['1001', '1002'], true) || in_array(strtolower((string) ($response['transaction_status'] ?? '')), ['failed', 'cancelled', 'declined'], true),
         );
     }
 }
