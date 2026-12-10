@@ -22,6 +22,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Customer registration, login and logout.
 - Customer product catalog and order-to-invoice creation.
 - Admin product catalog create/list screens.
+- WHMCS-inspired admin interface with a persistent dark sidebar, grouped navigation, responsive mobile drawer, top bar, theme toggle, dashboard KPI cards and quick links.
 - Customer dashboard and invoice payment entry point.
 - Manual payment method management for admin/staff billing operations (admin-only writes).
 - Customer manual payment submission with transaction reference and optional private proof upload.
