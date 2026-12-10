@@ -5,7 +5,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 ## Independence
 - Own application and database; no WHMCS API, database, hooks or runtime dependency.
 - Laravel authentication, Eloquent models, Blade UI, migrations and queues.
-- Provider-neutral adapters are planned for hosting panels, registrars, payment gateways and server providers.
+- A provider-neutral payment gateway contract and registry are implemented; concrete payment, hosting-panel, registrar and server-provider adapters remain to be added.
 - Admin-managed SMTP, integrations and future installable addons.
 
 ## Technology
