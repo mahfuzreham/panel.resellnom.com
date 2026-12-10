@@ -49,3 +49,5 @@ This is still an early application scaffold, not a production-ready WHMCS replac
 - RN 1.0.1 adds admin client search, client profile, order/invoice/service overview and account status management. This is a staged development release, not full WHMCS feature parity.
 
 - RN 1.0.1 admin dashboard refreshed to a classic WHMCS/Bolt-inspired layout with live operational counters and explicit not-configured states for unfinished automation/presence features.
+
+- Admin operations now include searchable Orders, Invoices, Transactions and Services registers plus date-range reports (RN 1.0.1).
