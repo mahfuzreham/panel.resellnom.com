@@ -1,0 +1,14 @@
+@extends('layouts.app')
+@section('title','Create account')
+@section('content')
+<div class="card" style="max-width:460px;margin:35px auto"><h1>Create your account</h1><p class="muted">Register to order hosting, domains and servers.</p>
+<form method="post" action="{{ route('register') }}">@csrf
+<label class="label">Full name</label><input class="field" name="name" value="{{ old('name') }}" required maxlength="150">
+@error('name')<p class="error">{{ $message }}</p>@enderror
+<label class="label">Email address</label><input class="field" type="email" name="email" value="{{ old('email') }}" required>
+@error('email')<p class="error">{{ $message }}</p>@enderror
+<label class="label">Password</label><input class="field" type="password" name="password" required minlength="12">
+<label class="label">Confirm password</label><input class="field" type="password" name="password_confirmation" required minlength="12">
+@error('password')<p class="error">{{ $message }}</p>@enderror
+<button class="btn" type="submit">Create account</button></form></div>
+@endsection
