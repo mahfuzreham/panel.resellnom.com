@@ -90,6 +90,16 @@
 .admin-submenu a{display:block;padding:8px 10px;border-left:2px solid #4b5563;border-radius:0 4px 4px 0;color:#aaa;font-size:12px;text-decoration:none}
 .admin-submenu a:hover,.admin-submenu a.active{background:#343434;border-left-color:#2581b7;color:#fff}
 
+
+.admin-submenu-disabled{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px 7px 12px;margin-left:0;border-left:2px solid #454545;color:#777;font-size:11px;line-height:1.35;cursor:not-allowed;opacity:.9}
+.admin-submenu-disabled small{font-size:8px;text-transform:uppercase;letter-spacing:.05em;color:#8c8c8c;white-space:nowrap}
+.admin-menu-toggle{min-height:38px}
+.admin-menu-toggle .menu-label{text-transform:none}
+.admin-menu-group.is-open>.admin-menu-toggle{background:#343434;color:#fff}
+.admin-menu-group.is-open>.admin-menu-toggle .menu-chevron{transform:rotate(180deg)}
+.admin-submenu{padding-bottom:6px}
+@media(max-width:900px){.admin-sidebar{overflow-y:auto;overscroll-behavior:contain}.admin-menu-toggle{min-height:42px}}
+
 </style>
 </head>
 <body>
@@ -99,34 +109,69 @@
  <aside class="admin-sidebar" aria-label="Administration navigation">
   <a class="admin-logo" href="{{ route('dashboard') }}"><span class="admin-logo-mark">R</span><span>ResellNom</span></a>
   <div class="admin-side-label">Workspace</div>
-  <nav class="admin-nav">
+  <nav class="admin-nav" aria-label="Workspace">
    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="nav-icon">▦</span> Overview</a>
   </nav>
 
   <div class="admin-side-label">Management</div>
-  <nav class="admin-nav">
+  <nav class="admin-nav" aria-label="Administration modules">
    <div class="admin-menu-group {{ request()->routeIs('admin.clients.*') ? 'is-open' : '' }}">
     <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.clients.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.clients.*') ? 'true' : 'false' }}"><span class="nav-icon">♙</span><span class="menu-label">Clients</span><span class="menu-chevron">⌄</span></button>
-    <div class="admin-submenu"><a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">All Clients</a></div>
+    <div class="admin-submenu"><a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">All Clients</a><span class="admin-submenu-disabled">Client Groups <small>Planned</small></span><span class="admin-submenu-disabled">Contacts <small>Planned</small></span></div>
+   </div>
+
+   <div class="admin-menu-group {{ request()->routeIs('admin.orders.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">🛒</span><span class="menu-label">Orders</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">All Orders <small>Planned</small></span><span class="admin-submenu-disabled">Pending Orders <small>Planned</small></span><span class="admin-submenu-disabled">Fraud Review <small>Planned</small></span></div>
    </div>
 
    <div class="admin-menu-group {{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'is-open' : '' }}">
     <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.products.*','admin.payments.*','admin.payment-methods.*') ? 'true' : 'false' }}"><span class="nav-icon">▣</span><span class="menu-label">Billing & Commerce</span><span class="menu-chevron">⌄</span></button>
     <div class="admin-submenu">
      <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'active' : '' }}">Products & Services</a>
+     <span class="admin-submenu-disabled">Product Groups <small>Planned</small></span>
+     <span class="admin-submenu-disabled">Configurable Options <small>Planned</small></span>
+     <span class="admin-submenu-disabled">Promotions & Coupons <small>Planned</small></span>
+     <span class="admin-submenu-disabled">Invoices <small>Planned</small></span>
+     <span class="admin-submenu-disabled">Transactions <small>Planned</small></span>
      <a href="{{ route('admin.payments.index') }}" class="{{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Payment Review</a>
      <a href="{{ route('admin.payment-methods.index') }}" class="{{ request()->routeIs('admin.payment-methods.*') ? 'active' : '' }}">Payment Gateways</a>
     </div>
    </div>
 
+   <div class="admin-menu-group">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">🌐</span><span class="menu-label">Domains</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">Domain Search <small>Planned</small></span><span class="admin-submenu-disabled">Registrars <small>Planned</small></span><span class="admin-submenu-disabled">TLD Pricing <small>Planned</small></span></div>
+   </div>
+
+   <div class="admin-menu-group">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">🎧</span><span class="menu-label">Support</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">Support Tickets <small>Planned</small></span><span class="admin-submenu-disabled">Departments <small>Planned</small></span><span class="admin-submenu-disabled">Knowledgebase <small>Planned</small></span></div>
+   </div>
+
+   <div class="admin-menu-group">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">▥</span><span class="menu-label">Reports</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">Income & Revenue <small>Planned</small></span><span class="admin-submenu-disabled">Tax Reports <small>Planned</small></span><span class="admin-submenu-disabled">Service Reports <small>Planned</small></span></div>
+   </div>
+
    <div class="admin-menu-group {{ request()->routeIs('admin.servers.*') ? 'is-open' : '' }}">
     <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.servers.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.servers.*') ? 'true' : 'false' }}"><span class="nav-icon">▤</span><span class="menu-label">Infrastructure</span><span class="menu-chevron">⌄</span></button>
-    <div class="admin-submenu"><a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}">Servers</a></div>
+    <div class="admin-submenu"><a href="{{ route('admin.servers.index') }}" class="{{ request()->routeIs('admin.servers.*') ? 'active' : '' }}">Servers</a><span class="admin-submenu-disabled">Provisioning Modules <small>Planned</small></span><span class="admin-submenu-disabled">Server Usage <small>Planned</small></span></div>
+   </div>
+
+   <div class="admin-menu-group">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">🧩</span><span class="menu-label">Addons</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">Module Manager <small>Planned</small></span><span class="admin-submenu-disabled">Payment Modules <small>Planned</small></span><span class="admin-submenu-disabled">Registrar Modules <small>Planned</small></span></div>
+   </div>
+
+   <div class="admin-menu-group">
+    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">⚙</span><span class="menu-label">Configuration</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><span class="admin-submenu-disabled">General Settings <small>Planned</small></span><span class="admin-submenu-disabled">Staff & Permissions <small>Planned</small></span><span class="admin-submenu-disabled">Email & SMTP <small>Planned</small></span><span class="admin-submenu-disabled">Automation Settings <small>Planned</small></span></div>
    </div>
   </nav>
 
   <div class="admin-side-label">Customer Area</div>
-  <nav class="admin-nav">
+  <nav class="admin-nav" aria-label="Customer area">
    <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View Client Portal</a>
   </nav>
   <div style="margin:26px 9px 0;padding:13px;border:1px solid #ffffff18;border-radius:10px;color:#91a2bb;font-size:11px;line-height:1.6">
@@ -166,9 +211,14 @@
  let saved='light'; try{saved=localStorage.getItem(key)||'light'}catch(e){}
  root.dataset.theme=saved==='dark'?'dark':'light';
 
- document.querySelectorAll('.admin-menu-toggle').forEach(button=>{
+ document.querySelectorAll('.admin-menu-toggle').forEach((button,index)=>{
+  const group=button.closest('.admin-menu-group');
+  const submenu=group?.querySelector('.admin-submenu');
+  if(!group||!submenu)return;
+  const id='rn-admin-menu-'+index;
+  submenu.id=id;
+  button.setAttribute('aria-controls',id);
   button.addEventListener('click',()=>{
-   const group=button.closest('.admin-menu-group');
    const open=group.classList.toggle('is-open');
    button.setAttribute('aria-expanded',String(open));
   });
