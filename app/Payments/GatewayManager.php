@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Payments;
+namespace App\Payments;
 
-use App\\Contracts\\Payments\\PaymentGateway;
-use App\\Models\\PaymentMethod;
+use App\Contracts\Payments\PaymentGateway;
+use App\Models\PaymentMethod;
 use InvalidArgumentException;
 
 class GatewayManager
