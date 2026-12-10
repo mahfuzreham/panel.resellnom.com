@@ -52,6 +52,10 @@ class ServerController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'hostname' => ['required', 'string', 'max:255'],
             'ip_address' => ['nullable', 'ip'],
+            'assigned_ips' => ['nullable', 'string', 'max:10000'],
+            'monthly_cost' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'datacenter' => ['nullable', 'string', 'max:150'],
+            'max_accounts' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'nameserver1' => ['nullable', 'string', 'max:253', 'regex:/^(?=.{1,253}$)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$/'],
             'nameserver2' => ['nullable', 'string', 'max:253', 'regex:/^(?=.{1,253}$)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,}$/'],
             'port' => ['required', 'integer', 'min:1', 'max:65535'],
@@ -63,10 +67,18 @@ class ServerController extends Controller
 
     private function persistServer(Server $server, array $data, bool $creating): Server
     {
+        $hostname = trim($data['hostname']);
+        $hostname = preg_replace('/^https?:\\/\\//i', '', $hostname);
+        $hostname = strtolower(rtrim(trim($hostname), '/:'));
+
         $attributes = [
             'name' => $data['name'],
-            'hostname' => strtolower(preg_replace('/^https?:\\/\\//i', '', rtrim(trim($data['hostname']), '/'))),
+            'hostname' => $hostname,
             'ip_address' => $data['ip_address'] ?? null,
+            'assigned_ips' => trim($data['assigned_ips'] ?? '') ?: null,
+            'monthly_cost' => $data['monthly_cost'] ?? 0,
+            'datacenter' => trim($data['datacenter'] ?? '') ?: null,
+            'max_accounts' => $data['max_accounts'] ?? null,
             'nameserver1' => strtolower($data['nameserver1'] ?? '') ?: null,
             'nameserver2' => strtolower($data['nameserver2'] ?? '') ?: null,
             'port' => $data['port'],
@@ -112,13 +124,13 @@ class ServerController extends Controller
     private function friendlyConnectionError(string $message): string
     {
         if (str_contains($message, 'HTTP 403')) {
-            return 'HTTP 403 Forbidden: WHM received the request but denied access. Check that the API token belongs to the exact WHM API username, the token is enabled and not expired, the token has the required WHM API privileges, and the billing server IP is allowed by WHM Host Access Control/firewall. Do not use a cPanel account token; create a WHM API token in WHM as root or an authorized reseller.';
+            return 'HTTP 403 Forbidden: Check the WHM API token, WHM username, token privileges and firewall/Host Access Control.';
         }
         if (str_contains($message, 'cURL error 60') || str_contains($message, 'SSL certificate')) {
-            return 'TLS certificate validation failed. Use the server hostname covered by a valid certificate on port 2087; do not disable SSL verification.';
+            return 'TLS certificate validation failed. Use the server hostname covered by a valid certificate on port 2087; SSL verification remains enabled.';
         }
         if (str_contains($message, 'cURL error 7') || str_contains($message, 'timed out')) {
-            return 'Could not reach WHM on port 2087. Check DNS A record, server firewall/CSF, provider firewall and network routing.';
+            return 'Could not reach WHM on port 2087. Check DNS, server firewall/CSF and provider firewall.';
         }
         return mb_substr($message, 0, 1200);
     }
