@@ -31,7 +31,7 @@ class PaymentController extends Controller
         $data = $request->validate([
             'payment_method_id' => ['required','integer','exists:payment_methods,id'],
             'transaction_id' => ['required','string','max:190'],
-            'amount' => ['required','numeric','gt:0','max:9999999999999999'],
+            'amount' => ['required','numeric','gt:0','max:9999999999999999','regex:/^\\d{1,16}(?:\\.\\d{1,2})?$/'],
             'proof' => ['nullable','file','mimes:jpg,jpeg,png,pdf,webp','max:5120'],
             'notes' => ['nullable','string','max:1000'],
         ]);
@@ -42,8 +42,8 @@ class PaymentController extends Controller
         DB::transaction(function () use ($request, $invoice, $method, $data): void {
             $lockedInvoice = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             abort_unless(in_array($lockedInvoice->status, ['unpaid','partially_paid','overdue'], true), 422);
-            $remaining = max(0, (float)$lockedInvoice->total - (float)$lockedInvoice->paid_total);
-            abort_if((float)$data['amount'] > $remaining, 422, 'Payment amount cannot exceed the invoice balance.');
+            $remaining = bcsub((string) $lockedInvoice->total, (string) $lockedInvoice->paid_total, 2);
+            abort_if(bccomp((string) $data['amount'], $remaining, 2) > 0, 422, 'Payment amount cannot exceed the invoice balance.');
             $transaction = Transaction::create([
                 'user_id' => $request->user()->id,
                 'invoice_id' => $invoice->id,
