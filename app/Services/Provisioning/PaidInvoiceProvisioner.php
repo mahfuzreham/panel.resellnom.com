@@ -16,6 +16,7 @@ class PaidInvoiceProvisioner
         }
 
         $serviceIds = [];
+        $hasProvisionableItems = false;
 
         foreach ($invoice->order->items as $item) {
             $product = $item->product;
@@ -23,6 +24,7 @@ class PaidInvoiceProvisioner
                 continue;
             }
 
+            $hasProvisionableItems = true;
             $service = Service::firstOrCreate(
                 ['order_item_id' => $item->id],
                 [
@@ -37,29 +39,27 @@ class PaidInvoiceProvisioner
                 ]
             );
 
-            if (! in_array($service->status, ['active', 'suspended', 'terminated', 'cancelled'], true)) {
+            if (in_array($service->status, ['pending', 'provisioning', 'provision_failed'], true)) {
                 $serviceIds[] = $service->id;
             }
         }
 
-        if ($serviceIds === []) {
+        if (! $hasProvisionableItems) {
             $invoice->order->update(['status' => 'paid']);
             return;
         }
 
-        // Set this before dispatch so the synchronous queue driver cannot overwrite
-        // a completed job's "active" order state with "provisioning".
-        $invoice->order->update(['status' => 'provisioning']);
+        $invoice->order->update(['status' => $serviceIds === [] ? 'active' : 'provisioning']);
 
-        foreach ($serviceIds as $serviceId) {
+        foreach (array_unique($serviceIds) as $serviceId) {
             ProvisionHostingService::dispatch($serviceId)->afterCommit();
         }
 
-        $remaining = Service::whereHas('orderItem', fn ($query) => $query->where('order_id', $invoice->order_id))
-            ->where('status', '!=', 'active')
+        $unresolved = Service::whereHas('orderItem', fn ($query) => $query->where('order_id', $invoice->order_id))
+            ->whereIn('status', ['pending', 'provisioning', 'provision_failed'])
             ->exists();
 
-        if (! $remaining) {
+        if (! $unresolved) {
             $invoice->order->update(['status' => 'active']);
         }
     }

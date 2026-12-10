@@ -6,6 +6,7 @@ use App\Models\Service;
 use App\Services\Provisioning\WhmApiClient;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -13,11 +14,18 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-class ProvisionHostingService implements ShouldQueue
+class ProvisionHostingService implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 5;
+
+    public int $uniqueFor = 3600;
+
+    public function uniqueId(): string
+    {
+        return 'hosting-service-'.$this->serviceId;
+    }
 
     public function __construct(public readonly int $serviceId)
     {
@@ -91,7 +99,7 @@ class ProvisionHostingService implements ShouldQueue
             $order = $service->orderItem?->order;
             if ($order) {
                 $remaining = Service::whereHas('orderItem', fn ($query) => $query->where('order_id', $order->id))
-                    ->where('status', '!=', 'active')->exists();
+                    ->whereIn('status', ['pending', 'provisioning', 'provision_failed'])->exists();
                 if (! $remaining) {
                     $order->update(['status' => 'active']);
                 }
