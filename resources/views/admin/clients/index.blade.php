@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title','Clients')
+@section('content')
+<div class="admin-page-heading"><div><h1>Clients</h1><p>Search and manage customer and reseller accounts.</p></div><span class="status">{{ $clients->total() }} accounts</span></div>
+<form method="get" class="card stack" style="margin-bottom:18px;align-items:end"><div style="flex:1;min-width:210px"><label class="label">Search clients</label><input class="field" name="q" value="{{ request('q') }}" placeholder="Name, email, phone or company"></div><div><label class="label">Status</label><select class="field" name="status"><option value="">All statuses</option>@foreach(['active','pending','suspended'] as $s)<option value="{{ $s }}" @selected(request('status')===$s)>{{ ucfirst($s) }}</option>@endforeach</select></div><button class="btn">Search</button><a class="btn btn-light" href="{{ route('admin.clients.index') }}">Reset</a></form>
+<div class="card"><div class="table-responsive"><table class="table"><thead><tr><th>Client</th><th>Company</th><th>Role</th><th>Orders</th><th>Services</th><th>Invoices</th><th>Status</th><th></th></tr></thead><tbody>
+@forelse($clients as $c)<tr><td><strong>{{ $c->name }}</strong><div class="muted">{{ $c->email }}</div><div class="muted">{{ $c->phone ?: 'No phone' }}</div></td><td>{{ $c->company_name ?: '—' }}</td><td>{{ ucfirst($c->role) }}</td><td>{{ $c->orders_count }}</td><td>{{ $c->services_count }}</td><td>{{ $c->invoices_count }}</td><td><span class="status status-{{ $c->status }}">{{ ucfirst($c->status) }}</span></td><td><a class="btn btn-sm btn-light" href="{{ route('admin.clients.show',$c) }}">View</a></td></tr>
+@empty<tr><td colspan="8" class="text-center muted">No matching clients found.</td></tr>@endforelse
+</tbody></table></div>{{ $clients->links() }}</div>
+@endsection
