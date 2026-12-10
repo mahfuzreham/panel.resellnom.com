@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Server extends Model
 {
     protected $fillable = [
-        'name', 'hostname', 'ip_address', 'module_name', 'port', 'panel_type', 'username',
+        'name', 'hostname', 'ip_address', 'nameserver1', 'nameserver2', 'module_name', 'port', 'panel_type', 'username',
         'credentials', 'status', 'last_checked_at', 'last_check_message',
     ];
 
