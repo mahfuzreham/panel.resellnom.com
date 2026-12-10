@@ -79,7 +79,7 @@ class InstallerController extends Controller
             $line = $name.'='.$this->envValue($value);
             $pattern = '/^'.preg_quote($name, '/').'=.*/m';
             if (preg_match($pattern, $env)) {
-                $env = preg_replace($pattern, str_replace('\', '\\', $line), $env, 1);
+                $env = preg_replace_callback($pattern, fn () => $line, $env, 1);
             } else {
                 $env .= PHP_EOL.$line;
             }
@@ -113,9 +113,13 @@ class InstallerController extends Controller
             DB::purge('mysql');
             DB::connection('mysql')->getPdo();
 
-            $hasMigrations = DB::connection('mysql')->getSchemaBuilder()->hasTable('migrations');
-            if ($hasMigrations && DB::connection('mysql')->table('migrations')->exists()) {
-                throw new \RuntimeException('This database already contains Laravel migrations. Use a new empty database for a fresh installation.');
+            $schema = DB::connection('mysql')->getSchemaBuilder();
+            if ($schema->hasTable('users') && DB::connection('mysql')->table('users')->exists()) {
+                $existingAdmin = DB::connection('mysql')->table('users')->where('email', strtolower($data['admin_email']))->exists();
+                if (! $existingAdmin) {
+                    throw new \RuntimeException('This database already contains user records. Use a new empty database for a fresh installation.');
+                }
+            }
             }
 
             $exit = Artisan::call('migrate', ['--force' => true]);
