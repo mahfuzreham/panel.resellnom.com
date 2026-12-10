@@ -44,3 +44,12 @@ Repository changes are committed. PHP lint, Laravel route boot, browser testing 
 - These modules use the existing platform tables; no new migration is introduced by this change.
 - Domain registration, ticketing, tax reports, addon installation and platform/SMTP settings remain planned and are not active functionality yet.
 - Verification remains pending on the target hosting server: run PHP lint, `php artisan route:list`, then browser checks after deployment.
+
+## WHM server setup improvements
+- Server setup accepts a main IP address and primary/secondary nameserver hostnames.
+- Saving a WHM server immediately attempts the WHM version API test and records the result.
+- Test Connection remains available for later manual checks.
+- HTTP 401/403, TLS validation and network timeout failures receive actionable diagnostic guidance.
+- Added migration `2026_12_11_000001_add_server_nameservers.php`; apply it after taking a database backup.
+- Nameserver values are stored as server configuration only; this release does not change DNS zones, registrar glue records or the server's actual authoritative DNS configuration.
+- Live WHM connection still needs verification from the deployed billing host using the configured WHM API token.
