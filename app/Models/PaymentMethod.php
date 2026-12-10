@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Models;
+namespace App\Models;
 
-use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\Database\Eloquent\Model;
 
 class PaymentMethod extends Model
 {
@@ -10,7 +10,7 @@ class PaymentMethod extends Model
 
     protected function casts(): array
     {
-        return ['credentials' => 'encrypted', 'currencies' => 'array'];
+        return ['credentials' => 'encrypted:array', 'currencies' => 'array'];
     }
 
     public function transactions()
