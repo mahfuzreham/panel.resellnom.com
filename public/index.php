@@ -21,6 +21,7 @@ $roleLabel = ucwords(str_replace('_', ' ', $role));
 
 $groups = $isAdmin ? [
     ['icon'=>'◈','title'=>'Users & Roles','items'=>[['/admin/users.php','User Management'],['#','Resellers'],['#','Sub-Resellers'],['#','Clients']]],
+    ['icon'=>'▤','title'=>'Products & Services','items'=>[['/admin/products.php','Product Catalog'],['#','Hosting Plans'],['#','VPS & Dedicated'],['#','SSL Products']]],
     ['icon'=>'◎','title'=>'Registrars','items'=>[['#','Registrar Companies'],['#','API Credentials'],['#','Registrar Priority'],['#','TLD Configuration']]],
     ['icon'=>'৳','title'=>'Billing & Pricing','items'=>[['/admin/billing.php','Wallet & Pricing'],['/admin/billing.php','Promotions'],['#','Invoices']]],
     ['icon'=>'▣','title'=>'Operations','items'=>[['#','Orders'],['#','All Domains'],['#','Transfer Jobs'],['#','Audit Logs']]],
@@ -33,6 +34,7 @@ $groups = $isAdmin ? [
     ['icon'=>'◎','title'=>'My Domains','items'=>[['#','Domain Search'],['#','My Domains'],['#','Register Domain'],['#','Transfer Domain'],['#','Renew Domain']]],
     ['icon'=>'⌁','title'=>'Domain Management','items'=>[['#','DNS Manager'],['#','Nameservers'],['#','EPP / Auth Code'],['#','Auto-Renewal']]],
     ['icon'=>'৳','title'=>'Billing','items'=>[['#','My Wallet'],['#','Invoices'],['#','Transactions']]],
+    ['icon'=>'▤','title'=>'Services','items'=>[['#','Browse Products'],['#','My Hosting'],['#','My Servers']]],
     ['icon'=>'?','title'=>'Support','items'=>[['#','Tickets'],['#','Notifications'],['#','Account Settings']]],
 ]);
 ?><!doctype html>
