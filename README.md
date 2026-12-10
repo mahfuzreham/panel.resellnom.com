@@ -5,7 +5,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 ## Independence
 - Own application and database; no WHMCS API, database, hooks or runtime dependency.
 - Laravel authentication, Eloquent models, Blade UI, migrations and queues.
-- Provider-neutral adapters for hosting panels, registrars, payment gateways and server providers.
+- Provider-neutral adapters are planned for hosting panels, registrars, payment gateways and server providers.
 - Admin-managed SMTP, integrations and future installable addons.
 
 ## Technology
@@ -16,18 +16,20 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - BCMath for precise monetary calculations
 
 ## Implemented foundation
-- Laravel 12 Composer project and Artisan entrypoint.
-- Laravel bootstrap, routes, environment template and core configuration.
-- Laravel database migration for users, products, orders, invoices, payments, servers, services, queue/cache/session tables.
+- Laravel 12 Composer project, Artisan entrypoint, bootstrap, routes and core configuration.
+- Core schema for users, products, orders, invoices, transactions, payment methods, servers, services, queues, cache and sessions.
 - Customer registration, login and logout.
-- Customer-facing product catalog and order-to-invoice creation.
+- Customer product catalog and order-to-invoice creation.
 - Admin product catalog create/list screens.
-- Dashboard overview for customers and admin/staff.
-- Encrypted service credential model casting.
+- Customer dashboard and invoice payment entry point.
+- Manual payment method management for admin/staff billing operations (admin-only writes).
+- Customer manual payment submission with transaction reference and optional private proof upload.
+- Admin-only payment approval/rejection with invoice paid-balance reconciliation.
+- Encrypted model casts for service credentials and payment-method credentials.
 - Laravel deployment/setup guide.
 
 ## Setup
 See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-This is an initial Laravel application scaffold. Composer install, migrations, PHP linting, browser testing and deployment have **not** been run in this environment. It is not production-ready yet. Payment gateway integrations and verification, manual payment review, recurring billing, automatic hosting/domain/VPS provisioning, registrar modules, addon manager, support desk, admin roles/permissions and production installer still require implementation and testing.
+This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. The current payment workflow is manual verification only; live bKash/Nagad/SSLCommerz/ShurjoPay gateway APIs and signed callbacks are not implemented. Recurring billing, automatic hosting/domain/VPS provisioning, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
