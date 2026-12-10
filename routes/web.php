@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\ClientController;
+use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ServerController;
@@ -30,6 +31,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
+    Route::get('/currencies', [CurrencyController::class, 'index'])->name('currencies.index');
+    Route::post('/currencies', [CurrencyController::class, 'update'])->name('currencies.update');
     Route::get('/orders', [OperationsController::class, 'orders'])->name('orders.index');
     Route::get('/invoices', [OperationsController::class, 'invoices'])->name('invoices.index');
     Route::get('/transactions', [OperationsController::class, 'transactions'])->name('transactions.index');
