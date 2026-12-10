@@ -11,5 +11,6 @@ final readonly class VerifiedGatewayPayment
         public string $currency,
         public ?string $providerReference = null,
         public ?string $failureReason = null,
+        public bool $final = true,
     ) {}
 }
