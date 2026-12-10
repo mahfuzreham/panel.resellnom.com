@@ -63,13 +63,23 @@ The IPN endpoint is excluded from browser CSRF validation because it is called s
 4. Create the token in WHM's Manage API Tokens interface. Use a dedicated API user/token with the minimum privileges needed; do not use the root password. Keep WHM's TLS certificate valid and do not disable certificate verification.
 5. Click **Test connection** to call WHM's read-only version endpoint. The API token is stored using Laravel's encrypted array cast.
 
-The current module provides encrypted server configuration, an authenticated WHM connection test, and a guarded account-creation API client. Automatic order-to-service provisioning, package mapping, retries, cancellation/suspension and provisioning audit workflow are **not implemented yet**. Do not expose account creation to customers or enable unattended provisioning until those controls and staging tests are complete.
+The initial automatic provisioning workflow is now implemented for **Shared Hosting** and **Reseller Hosting** products on cPanel/WHM:
+
+1. Add an active cPanel/WHM server under **Dashboard → Hosting servers**. The WHM API token must have the privileges needed for listaccts and createacct; use a dedicated token and valid TLS.
+2. Create the hosting package in WHM first (for example, Starter_5GB). The package name must match exactly.
+3. In **Admin → Products → Add product**, choose Shared Hosting or Reseller Hosting, enable automatic cPanel provisioning, select the WHM server and enter the exact WHM package name.
+4. A customer orders that product and enters the domain name. The order creates an invoice; no cPanel account is created at order time.
+5. When the invoice becomes fully paid after verified ShurjoPay payment or admin-approved manual payment, the app creates one service record per order item and queues the WHM account creation job.
+6. Run a persistent queue worker: php artisan queue:work --queue=default --tries=5. Jobs retry with backoff. The service record stores provisioning status, attempt count and the latest error. Account passwords and server API tokens are encrypted at rest.
+7. If WHM created an account but the HTTP request timed out, a retry checks the exact domain and generated cPanel username before treating the prior attempt as successful. If a different cPanel account already owns that domain, the app stops instead of overwriting it.
+
+Only enable this for a staging WHM node and test a full payment-to-account lifecycle first. This is an initial cPanel-only release: VPS, dedicated server, Plesk, registrar, suspension/termination automation and customer-facing hosting credential display are not included yet. No live WHM account creation has been executed by the assistant.
 
 ## Production
 - Point the domain document root to Laravel's `public/` directory.
 - Set APP_ENV=production and APP_DEBUG=false; use HTTPS and a dedicated least-privilege database user.
 - Back up database and private storage securely.
-- Configure a persistent queue worker: `php artisan queue:work --tries=3`.
+- Configure a persistent queue worker: `php artisan queue:work --queue=default --tries=5` (use Supervisor or systemd to keep it running).
 - Configure scheduler cron: `* * * * * cd /path/to/project && php artisan schedule:run >> /dev/null 2>&1`.
 - Run `php artisan config:cache && php artisan route:cache && php artisan view:cache` after deployment.
 - Do not migrate a live database without a verified backup and staging test.

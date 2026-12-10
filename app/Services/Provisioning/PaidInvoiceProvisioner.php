@@ -15,7 +15,7 @@ class PaidInvoiceProvisioner
             return;
         }
 
-        $hasProvisionableItems = false;
+        $serviceIds = [];
 
         foreach ($invoice->order->items as $item) {
             $product = $item->product;
@@ -23,7 +23,6 @@ class PaidInvoiceProvisioner
                 continue;
             }
 
-            $hasProvisionableItems = true;
             $service = Service::firstOrCreate(
                 ['order_item_id' => $item->id],
                 [
@@ -39,14 +38,29 @@ class PaidInvoiceProvisioner
             );
 
             if (! in_array($service->status, ['active', 'suspended', 'terminated', 'cancelled'], true)) {
-                ProvisionHostingService::dispatch($service->id)->afterCommit();
+                $serviceIds[] = $service->id;
             }
         }
 
-        if ($hasProvisionableItems) {
-            $invoice->order->update(['status' => 'provisioning']);
-        } else {
+        if ($serviceIds === []) {
             $invoice->order->update(['status' => 'paid']);
+            return;
+        }
+
+        // Set this before dispatch so the synchronous queue driver cannot overwrite
+        // a completed job's "active" order state with "provisioning".
+        $invoice->order->update(['status' => 'provisioning']);
+
+        foreach ($serviceIds as $serviceId) {
+            ProvisionHostingService::dispatch($serviceId)->afterCommit();
+        }
+
+        $remaining = Service::whereHas('orderItem', fn ($query) => $query->where('order_id', $invoice->order_id))
+            ->where('status', '!=', 'active')
+            ->exists();
+
+        if (! $remaining) {
+            $invoice->order->update(['status' => 'active']);
         }
     }
 }

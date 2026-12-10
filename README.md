@@ -26,7 +26,8 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Customer manual payment submission with transaction reference and optional private proof upload.
 - Admin-only payment approval/rejection with invoice paid-balance reconciliation.
 - Encrypted model casts for service credentials and payment-method credentials.
-- Initial cPanel/WHM server registry with encrypted API tokens, admin connection test and guarded account-creation client (automatic provisioning workflow is still pending).
+- cPanel/WHM server registry with encrypted API tokens and connection testing.
+- Paid-invoice automatic cPanel provisioning for Shared/Reseller Hosting products: server/package mapping, customer domain capture, queued account creation, retry/backoff, duplicate-domain checks and encrypted service credentials.
 - ShurjoPay sandbox method is auto-seeded with the official public test credentials; checkout and server-side verification flow are implemented. Live credentials are not enabled.
 - Laravel deployment/setup guide.
 
@@ -34,4 +35,4 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, automatic order-to-service provisioning workflow, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
+This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, installer and production hardening remain outstanding.
