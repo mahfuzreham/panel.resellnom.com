@@ -177,4 +177,4 @@ class InstallerController extends Controller
 
         return '"'.str_replace(["\\", '"', "\$"], ["\\\\", '\\"', '\\$'], $value).'"';
     }
-
+}
