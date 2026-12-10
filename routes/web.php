@@ -47,12 +47,12 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::get('/payments', [PaymentReviewController::class, 'index'])->name('payments.index');
     Route::get('/payments/{submission}/proof', [PaymentReviewController::class, 'downloadProof'])->name('payments.proof');
     Route::post('/payments/{submission}/review', [PaymentReviewController::class, 'review'])->name('payments.review');
-    Route::get('/servers', [ServerController::class, 'index'])->name('servers.index');
+    Route::get('/servers', [ServerController::class, 'index'])->name('servers.index');\n    Route::get('/server-groups', [ServerGroupController::class, 'index'])->name('server-groups.index');\n    Route::post('/server-groups', [ServerGroupController::class, 'store'])->name('server-groups.store');\n    Route::put('/server-groups/{serverGroup}', [ServerGroupController::class, 'update'])->name('server-groups.update');\n    Route::delete('/server-groups/{serverGroup}', [ServerGroupController::class, 'destroy'])->name('server-groups.destroy');
     Route::post('/servers', [ServerController::class, 'store'])->name('servers.store');
     Route::get('/servers/{server}/edit', [ServerController::class, 'edit'])->name('servers.edit');
     Route::put('/servers/{server}', [ServerController::class, 'update'])->name('servers.update');
     Route::post('/servers/{server}/test', [ServerController::class, 'test'])->name('servers.test');
-    Route::post('/servers/{server}/toggle', [ServerController::class, 'toggle'])->name('servers.toggle');
+    Route::post('/servers/{server}/toggle', [ServerController::class, 'toggle'])->name('servers.toggle');\n    Route::delete('/servers/{server}', [ServerController::class, 'destroy'])->name('servers.destroy');
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment-methods.index');
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-methods.store');
     Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
