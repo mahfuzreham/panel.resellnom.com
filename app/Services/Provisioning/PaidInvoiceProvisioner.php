@@ -8,6 +8,20 @@ use App\Models\Service;
 
 class PaidInvoiceProvisioner
 {
+    private function initialDueDate(string $cycle): ?string
+    {
+        $date = now();
+        return match ($cycle) {
+            'monthly' => $date->addMonthNoOverflow()->toDateString(),
+            'quarterly' => $date->addMonthsNoOverflow(3)->toDateString(),
+            'semi_annually' => $date->addMonthsNoOverflow(6)->toDateString(),
+            'annually' => $date->addYearNoOverflow()->toDateString(),
+            'biennially' => $date->addYearsNoOverflow(2)->toDateString(),
+            'triennially' => $date->addYearsNoOverflow(3)->toDateString(),
+            default => null,
+        };
+    }
+
     public function dispatchIfPaid(int $invoiceId): void
     {
         $invoice = Invoice::with(['order.items.product'])->find($invoiceId);
@@ -36,6 +50,7 @@ class PaidInvoiceProvisioner
                     'recurring_amount' => $item->unit_price,
                     'currency' => $invoice->currency,
                     'billing_cycle' => $item->billing_cycle,
+                    'next_due_date' => $this->initialDueDate($item->billing_cycle),
                 ]
             );
 
