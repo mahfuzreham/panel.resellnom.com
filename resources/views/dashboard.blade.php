@@ -113,7 +113,7 @@
     <a class="client-outline" href="{{ route('dashboard') }}">Account Overview</a>
    </section>
    <section class="client-panel"><div class="client-panel-head"><h2>⚡ &nbsp; Quick Actions</h2></div>
-    <div class="client-quick"><a href="{{ route('products.index') }}"><b>▤</b>Order Hosting</a><a href="{{ route('products.index') }}"><b>◎</b>Browse Products</a><a href="#client-invoices"><b>▧</b>View Invoices</a><a href="{{ route('dashboard') }}"><b>♙</b>Account Home</a></div>
+    <div class="client-quick"><a href="{{ route('products.index') }}"><b>▤</b>Order Hosting</a><a href="{{ route('client.domains.index') }}"><b>◎</b>Manage Domains</a><a href="{{ route('client.tickets.index') }}"><b>☏</b>Open Ticket</a><a href="{{ route('client.wallet') }}"><b>▣</b>My Wallet</a></div>
    </section>
   </aside>
  </div>
