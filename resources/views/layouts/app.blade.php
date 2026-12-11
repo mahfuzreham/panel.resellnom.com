@@ -100,6 +100,98 @@
 .admin-submenu{padding-bottom:6px}
 @media(max-width:900px){.admin-sidebar{overflow-y:auto;overscroll-behavior:contain}.admin-menu-toggle{min-height:42px}}
 
+
+/* ResellNom unified UI system — navy, cyan, white and slate */
+:root,
+:root[data-theme=light]{
+ --bg:#f3f7fb!important;--surface:#ffffff!important;--surface-2:#f7fafc!important;
+ --text:#142338!important;--muted:#64748b!important;--border:#e2eaf2!important;
+ --brand:#0891b2!important;--brand-dark:#0e7490!important;--soft:#e6f7fb!important;
+ --danger:#b42318!important;--success:#15803d!important;--shadow:0 8px 24px rgba(15,35,60,.055)!important;
+ color-scheme:light;
+}
+:root[data-theme=dark]{
+ --bg:#0b1422!important;--surface:#111e30!important;--surface-2:#17263a!important;
+ --text:#e7eff8!important;--muted:#9aacc1!important;--border:#293b52!important;
+ --brand:#22b8d2!important;--brand-dark:#0891b2!important;--soft:#123244!important;
+ --danger:#fda29b!important;--success:#75e0a7!important;--shadow:0 8px 24px rgba(0,0,0,.22)!important;
+ color-scheme:dark;
+}
+body{background:var(--bg)!important;color:var(--text)!important}
+a{color:var(--brand)}
+h1,h2,h3,h4,h5{color:var(--text)}
+.card,.admin-content .card,.client-panel,.whmcs-panel,.right-widget{
+ background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;
+ border-radius:14px!important;box-shadow:var(--shadow)!important;
+}
+.btn{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important;border-radius:9px!important}
+.btn:hover{background:var(--brand-dark)!important;border-color:var(--brand-dark)!important}
+.btn-light,.btn-outline-primary,.btn-outline-secondary{background:var(--soft)!important;color:var(--brand)!important;border-color:var(--border)!important}
+.field,.form-control,.form-select{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:9px!important}
+.table{color:var(--text)!important}.table thead th,.admin-content .table thead th{background:var(--surface-2)!important;color:var(--muted)!important;border-color:var(--border)!important}
+.table td,.table th{border-color:var(--border)!important}.table tbody tr:hover{background:var(--surface-2)!important}
+.alert{border-radius:10px!important}
+/* Admin: clean white sidebar and compact SaaS topbar */
+.admin-shell{background:var(--bg)!important}
+.admin-sidebar{background:var(--surface)!important;color:var(--text)!important;border-right:1px solid var(--border)!important;box-shadow:2px 0 14px rgba(15,35,60,.025)!important}
+.admin-logo{color:#10243b!important}
+.admin-logo-mark:before{background:var(--brand)!important;color:#fff!important}
+.admin-side-label{color:#8a9aab!important}
+.admin-nav a{color:#52657b!important;border-radius:9px!important}
+.admin-nav a:hover,.admin-nav a.active{background:var(--soft)!important;color:var(--brand-dark)!important}
+.admin-nav a.active{box-shadow:inset 3px 0 var(--brand)!important}
+.admin-submenu a{color:var(--muted)!important}
+.admin-submenu a.active{color:var(--brand-dark)!important;background:var(--soft)!important}
+.admin-topbar{background:var(--surface)!important;color:var(--text)!important;border-bottom:1px solid var(--border)!important;box-shadow:0 2px 10px rgba(15,35,60,.025)!important}
+.admin-topbar-title{color:var(--text)!important}
+.admin-topbar-meta{color:var(--muted)!important}
+.admin-topbar .theme-toggle{color:var(--text)!important;border:1px solid var(--border)!important;background:var(--surface-2)!important}
+.admin-topbar .btn-light{background:var(--soft)!important;color:var(--brand-dark)!important;border-color:var(--border)!important}
+.admin-content{color:var(--text)!important}
+.admin-content .card{padding:20px!important}
+.admin-content .table-responsive{border-color:var(--border)!important}
+.admin-content .status{border-radius:99px!important}
+/* Client portal: same ResellNom identity, with a white navigation rail */
+.client-shell{background:var(--bg)!important;color:var(--text)!important}
+.client-sidebar{background:var(--surface)!important;color:var(--text)!important;border-right:1px solid var(--border)!important;box-shadow:2px 0 14px rgba(15,35,60,.025)!important}
+.client-brand{color:#10243b!important}
+.client-brand-mark{background:linear-gradient(135deg,#0891b2,#155e75)!important;color:white!important}
+.client-side-caption{color:#8a9aab!important}
+.client-side-nav a{color:#53677e!important;border-radius:9px!important}
+.client-side-nav a:hover,.client-side-nav a.active{background:var(--soft)!important;color:var(--brand-dark)!important}
+.client-main,.client-main-content{background:var(--bg)!important;color:var(--text)!important}
+.client-topbar{background:var(--surface)!important;border-color:var(--border)!important}
+.client-top-links a,.client-top-user{color:var(--text)!important}
+.client-top-links a:hover,.client-top-icon{color:var(--brand-dark)!important}
+.client-avatar{background:var(--brand)!important;color:#fff!important}
+.client-mobile-menu{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+.client-dash{color:var(--text)!important}
+.client-welcome h1,.client-stat strong,.client-panel-head h2,.client-service-main strong,.client-account-row strong{color:var(--text)!important}
+.client-welcome p,.client-stat span,.client-service-main small,.client-service-due,.client-account-row span{color:var(--muted)!important}
+.client-stat,.client-panel{background:var(--surface)!important;border-color:var(--border)!important;box-shadow:var(--shadow)!important;border-radius:14px!important}
+.client-stat:nth-child(n){background:var(--surface)!important}
+.client-stat-icon,.client-stat:nth-child(n) .client-stat-icon,.client-panel-icon,.client-service-icon{background:var(--soft)!important;color:var(--brand-dark)!important}
+.client-stat a,.client-stat:nth-child(n) a,.client-panel-head>a{color:var(--brand-dark)!important}
+.client-service,.client-manage{background:var(--surface)!important;border-color:var(--border)!important;color:var(--text)!important}
+.client-outline{background:var(--soft)!important;border-color:var(--border)!important;color:var(--brand-dark)!important}
+.client-quick a,.client-quick a:nth-child(n){background:var(--soft)!important;border-color:var(--border)!important;color:var(--brand-dark)!important}
+.client-invoices th{background:var(--surface-2)!important;color:var(--muted)!important}
+.client-invoices td{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+.client-invoices a{color:var(--brand-dark)!important}
+.client-dash .table-responsive{border-color:var(--border)!important}
+.client-order{background:var(--brand)!important;border-color:var(--brand)!important;color:#fff!important}
+.whmcs-heading p,.whmcs-kicker,.whmcs-footnote,.automation-grid small,.billing-grid small,.activity-counts small{color:var(--muted)!important}
+.whmcs-kpi{border-radius:12px!important;box-shadow:var(--shadow)!important}
+.whmcs-panel header,.right-widget header{border-color:var(--brand)!important;color:var(--brand-dark)!important}
+.whmcs-panel header span{color:var(--muted)!important}
+.whmcs-panel .table thead th{background:var(--surface-2)!important}
+.whmcs-panel .table tbody tr:hover{background:var(--surface-2)!important}
+.right-widget a{color:var(--text)!important}
+@media(max-width:900px){
+ .admin-sidebar,.client-sidebar{box-shadow:12px 0 35px rgba(0,0,0,.12)!important}
+ .admin-shell.sidebar-open .admin-sidebar,.client-shell.client-sidebar-open .client-sidebar{border-right:1px solid var(--border)!important}
+}
+
 </style>
 </head>
 <body>
