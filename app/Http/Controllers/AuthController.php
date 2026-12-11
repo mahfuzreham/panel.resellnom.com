@@ -33,7 +33,8 @@ class AuthController extends Controller
             'email'=>['required','email','max:255','unique:users,email'],
             'password'=>['required','confirmed','min:12'],
             'country_code'=>['required','string','size:2'],
-            'marketing_opt_in'=>['nullable','boolean'],\n            'ref'=>['nullable','string','max:24'],
+            'marketing_opt_in'=>['nullable','boolean'],
+            'ref'=>['nullable','string','max:24'],
         ]);
         $user = User::create([
             'name'=>$data['name'],
@@ -46,7 +47,11 @@ class AuthController extends Controller
             'country_code'=>strtoupper($data['country_code']),
             'currency'=>app(CurrencyManager::class)->forCountry($data['country_code']),
         ]);
-        if (!empty($data['ref'])) {\n            $affiliate = \\App\\Models\\AffiliateProfile::where('referral_code', strtoupper($data['ref']))->where('status','active')->first();\n            if ($affiliate && $affiliate->user_id !== $user->id) { \\App\\Models\\AffiliateReferral::firstOrCreate(['referred_user_id'=>$user->id], ['affiliate_id'=>$affiliate->id,'source'=>'registration']); }\n        }\n        Auth::login($user);
+        if (!empty($data['ref'])) {
+            $affiliate = \App\Models\AffiliateProfile::where('referral_code', strtoupper($data['ref']))->where('status','active')->first();
+            if ($affiliate && $affiliate->user_id !== $user->id) { \App\Models\AffiliateReferral::firstOrCreate(['referred_user_id'=>$user->id], ['affiliate_id'=>$affiliate->id,'source'=>'registration']); }
+        }
+        Auth::login($user);
         $request->session()->regenerate();
         return redirect()->route('dashboard');
     }
