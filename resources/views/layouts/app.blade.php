@@ -207,8 +207,12 @@
   <nav class="client-side-nav">
    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="client-nav-icon">⌂</span>Client Area</a>
    <a href="{{ route('client.services.index') }}"><span class="client-nav-icon">▤</span>My Services</a>
+   <a href="{{ route('client.domains.index') }}"><span class="client-nav-icon">◎</span>Domains</a>
    <a href="{{ route('products.index') }}"><span class="client-nav-icon">◎</span>Order Services</a>
    <a href="{{ route('client.invoices.index') }}"><span class="client-nav-icon">▧</span>Billing &amp; Invoices</a>
+   <a href="{{ route('client.tickets.index') }}"><span class="client-nav-icon">☏</span>Support Tickets</a>
+   <a href="{{ route('client.affiliate') }}"><span class="client-nav-icon">♧</span>Affiliates</a>
+   <a href="{{ route('client.wallet') }}"><span class="client-nav-icon">▣</span>Wallet</a>
    <a href="{{ route('dashboard') }}"><span class="client-nav-icon">♙</span>Account Details</a>
   </nav>
   <div class="client-side-caption" style="margin-top:25px">ACCOUNT</div>
