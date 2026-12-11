@@ -168,7 +168,7 @@
   <aside>
    <section class="client-panel">
     <div class="client-panel-head"><div class="client-panel-title"><span class="client-panel-icon">♙</span><h2>Account Overview</h2></div></div>
-    <div class="client-account-row"><span>Client ID</span><strong>#RN{{ str_pad((string)$user->id,6,'0',STR_PAD_LEFT) }}</strong></div>
+    <div class="client-account-row"><span>Account ID</span><strong>#{{ $user->id }}</strong></div>
     <div class="client-account-row"><span>Email</span><strong>{{ $user->email }}</strong></div>
     <div class="client-account-row"><span>Phone</span><strong>{{ $user->phone ?: 'Not provided' }}</strong></div>
     <div class="client-account-row"><span>Account Status</span><strong><span class="client-pill">{{ ucfirst($user->status ?? 'Active') }}</span></strong></div>
