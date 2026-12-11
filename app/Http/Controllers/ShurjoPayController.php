@@ -138,6 +138,10 @@ class ShurjoPayController extends Controller
 
         if ($verified->successful) {
             $provisioner->dispatchIfPaid((int) $transaction->invoice_id);
+            $paidInvoice = Invoice::find($transaction->invoice_id);
+            if ($paidInvoice && $paidInvoice->status === 'paid') {
+                app(\App\Services\AffiliateCommissionService::class)->recordForPaidInvoice($paidInvoice);
+            }
         }
 
         return [
