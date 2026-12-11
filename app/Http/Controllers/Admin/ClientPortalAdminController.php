@@ -1,0 +1,18 @@
+<?php
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
+use App\Models\{SupportTicket,WalletDepositRequest,WalletAccount,AffiliateProfile,AffiliateCommission};
+use Illuminate\Http\{Request,RedirectResponse};
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+class ClientPortalAdminController extends Controller {
+ private function guard(Request $r):void{abort_unless(in_array($r->user()->role,['admin','staff'],true),403);}
+ public function tickets(Request $r):View{$this->guard($r);return view('admin.portal.tickets',['tickets'=>SupportTicket::with('user')->latest('last_reply_at')->paginate(30)]);}
+ public function reply(Request $r,SupportTicket $ticket):RedirectResponse{$this->guard($r);$d=$r->validate(['message'=>'required|string|min:2|max:10000','status'=>'required|in:open,answered,customer_reply,closed']);$ticket->messages()->create(['user_id'=>$r->user()->id,'message'=>$d['message']]);$ticket->update(['status'=>$d['status'],'last_reply_at'=>now()]);return back()->with('status','Ticket updated.');}
+ public function deposits(Request $r):View{$this->guard($r);return view('admin.portal.deposits',['requests'=>WalletDepositRequest::with('user')->latest()->paginate(30)]);}
+ public function reviewDeposit(Request $r,WalletDepositRequest $deposit):RedirectResponse{$this->guard($r);$d=$r->validate(['decision'=>'required|in:approve,reject','admin_note'=>'nullable|string|max:1000']);DB::transaction(function()use($r,$deposit,$d){$locked=WalletDepositRequest::whereKey($deposit->id)->lockForUpdate()->firstOrFail();abort_if($locked->status!=='pending',422,'Request already reviewed.');$locked->update(['status'=>$d['decision']==='approve'?'approved':'rejected','admin_note'=>$d['admin_note']??null,'reviewed_by'=>$r->user()->id,'reviewed_at'=>now()]);if($d['decision']==='approve'){$account=WalletAccount::firstOrCreate(['user_id'=>$locked->user_id],['currency'=>$locked->currency]);$account=WalletAccount::whereKey($account->id)->lockForUpdate()->first();$balance=bcadd((string)$account->balance,(string)$locked->amount,2);$account->update(['balance'=>$balance]);$account->transactions()->create(['user_id'=>$locked->user_id,'type'=>'credit','amount'=>$locked->amount,'balance_after'=>$balance,'reference'=>'DEP-'.$locked->id,'description'=>'Verified wallet deposit','created_by'=>$r->user()->id]);}});return back()->with('status','Deposit request reviewed.');}
+ public function affiliates(Request $r):View{$this->guard($r);return view('admin.portal.affiliates',['profiles'=>AffiliateProfile::with('user')->withCount('referrals')->latest()->paginate(30)]);}
+ public function affiliateStatus(Request $r,AffiliateProfile $affiliate):RedirectResponse{$this->guard($r);$d=$r->validate(['status'=>'required|in:active,rejected,suspended']);$affiliate->update($d);return back()->with('status','Affiliate status updated.');}
+ public function commissions(Request $r):View{$this->guard($r);return view('admin.portal.commissions',['commissions'=>AffiliateCommission::with(['affiliate.user','invoice'])->latest()->paginate(30)]);}
+ public function payCommission(Request $r,AffiliateCommission $commission):RedirectResponse{$this->guard($r);DB::transaction(function()use($commission){$c=AffiliateCommission::whereKey($commission->id)->lockForUpdate()->firstOrFail();abort_unless($c->status==='approved',422,'Only approved commissions can be marked paid.');$c->update(['status'=>'paid','paid_at'=>now()]);});return back()->with('status','Commission marked paid.');}
+}
