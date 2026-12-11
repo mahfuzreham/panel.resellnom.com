@@ -25,7 +25,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/install', [InstallerController::class, 'index'])->name('install.index');
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:3,10')->name('install.run');
 
-Route::get('/', DashboardController::class)->middleware('auth')->name('dashboard');
+Route::get('/', HomeController::class)->name('home');
+Route::get('/dashboard', DashboardController::class)->middleware('auth')->name('dashboard');
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
