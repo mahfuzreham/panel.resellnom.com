@@ -37,9 +37,9 @@ class GenerateRecurringInvoices extends Command
                             }
 
                             $period = $service->next_due_date->toDateString();
-                            if (Invoice::where('user_id', $service->user_id)
-                                ->where('status', '!=', 'cancelled')
-                                ->whereHas('items', fn ($q) => $q->where('description', 'like', '%Service renewal SVC-'.$service->id.'%'))
+                            if (DB::table('recurring_invoice_runs')
+                                ->where('service_id', $service->id)
+                                ->where('period_due_date', $period)
                                 ->exists()) {
                                 return 'skipped';
                             }
