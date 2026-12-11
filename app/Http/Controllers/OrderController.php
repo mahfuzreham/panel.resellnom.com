@@ -73,7 +73,7 @@ class OrderController extends Controller
                 'tax_total' => '0.00',
                 'total' => $total,
                 'paid_total' => '0.00',
-                'currency' => $product->currency,
+                'currency' => $currency,
             ]);
 
             $invoice->items()->create([
