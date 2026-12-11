@@ -34,7 +34,7 @@ class DashboardController extends Controller
             'invoiceCount' => $isAdmin ? Invoice::whereIn('status', ['unpaid', 'overdue'])->count() : $user->invoices()->whereIn('status', ['unpaid', 'overdue'])->count(),
             'serviceCount' => $isAdmin ? Service::where('status', 'active')->count() : $user->services()->where('status', 'active')->count(),
             'domainCount' => $isAdmin ? ClientDomain::count() : ClientDomain::where('user_id', $user->id)->count(),
-            'openTicketCount' => $isAdmin ? SupportTicket::whereIn('status', ['open', 'customer_reply', 'answered'])->count() : SupportTicket::where('user_id', $user->id)->whereIn('status', ['open', 'customer_reply', 'answered'])->count(),
+            'openTicketCount' => $isAdmin ? SupportTicket::where('status', '!=', 'closed')->count() : SupportTicket::where('user_id', $user->id)->where('status', '!=', 'closed')->count(),
             'dueInvoicesTotal' => $isAdmin ? Invoice::where('currency', $user->currency ?: 'BDT')->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])->sum(DB::raw('total - paid_total')) : $user->invoices()->where('currency', $user->currency ?: 'BDT')->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])->sum(DB::raw('total - paid_total')),
             'recentInvoices' => $isAdmin ? Invoice::with('user')->latest()->limit(8)->get() : $user->invoices()->latest()->limit(8)->get(),
             'recentServices' => $isAdmin ? collect() : Service::with(['product', 'server'])->where('user_id', $user->id)->where('status', 'active')->latest()->limit(3)->get(),
