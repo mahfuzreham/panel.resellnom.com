@@ -5,6 +5,8 @@ use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Admin\PaymentReviewController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\CurrencyController;
+use App\Http\Controllers\Admin\CompanySettingsController;
+use App\Http\Controllers\Admin\EmailMarketingController;
 use App\Http\Controllers\Admin\OperationsController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ServerController;
