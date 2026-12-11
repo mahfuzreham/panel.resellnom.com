@@ -326,6 +326,128 @@ h1,h2,h3,h4,h5{color:var(--text)}
  .client-main-content{padding:14px 10px!important}
 }
 
+
+/* Global page polish for every existing client-facing Blade screen */
+:root{--rn-line:#e2e8ee;--rn-blue:#2785b8;--rn-green:#29a75a}
+.client-main-content .rn-client-page,.client-main-content .rn-invoices,
+.client-main-content .client-dash{width:100%;max-width:1500px;margin:0 auto}
+.client-main-content .rn-client-page h1,.client-main-content .rn-invoices h1,
+.client-main-content .client-welcome h1{font-size:22px;font-weight:650;letter-spacing:-.02em;color:var(--text)}
+.client-main-content .rn-client-page .rn-panel,.client-main-content .rn-invoices .rn-panel{
+ background:var(--surface)!important;border:1px solid var(--border)!important;
+ border-radius:6px!important;padding:18px!important;box-shadow:0 1px 2px rgba(0,0,0,.035)!important;
+}
+.client-main-content .rn-client-page .rn-service{border-color:var(--border)!important}
+.client-main-content .rn-client-page .rn-badge{border-radius:4px!important;background:#e3f5e9!important;color:#269653!important}
+.client-main-content .rn-client-page a.rn-action,.client-main-content .rn-invoices .rn-pay{
+ background:var(--brand)!important;border-radius:4px!important;color:#fff!important
+}
+.client-main-content .client-form-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;
+ align-items:center!important;padding:16px!important;
+}
+.client-main-content .client-form-grid>*{min-width:0!important}
+.client-main-content .client-form-grid textarea{grid-column:1/-1}
+.client-main-content .client-form-grid button{justify-self:start}
+.client-main-content .client-panel>h2{font-size:15px!important;font-weight:650!important}
+.client-main-content .client-panel>form{padding:12px 16px 16px}
+.client-main-content .client-panel>form .field{margin:0}
+.client-main-content .client-panel>form label{color:var(--muted)}
+.client-main-content .client-panel>form .btn{margin-top:5px}
+.client-main-content .client-panel>h1{font-size:27px!important;font-weight:750!important;padding:0 17px}
+.client-main-content .client-panel>p{padding-left:17px;padding-right:17px}
+.client-main-content .client-panel>.table-responsive{border:0!important;border-radius:0!important}
+.client-main-content .client-panel>.table-responsive table{margin:0}
+.client-main-content .client-panel>.table-responsive td,
+.client-main-content .client-panel>.table-responsive th{padding:12px 14px}
+.client-main-content .client-service .field{max-width:230px;min-width:130px}
+.client-main-content .client-service form{margin-left:auto}
+.client-main-content .client-service .btn{white-space:nowrap}
+.client-main-content .client-service p{margin:8px 0 0;color:var(--muted)}
+.client-main-content .client-welcome{align-items:center}
+.client-main-content .client-welcome .btn{white-space:nowrap}
+.client-main-content .client-panel .client-panel-head{margin:0!important}
+.client-main-content .client-panel .client-panel-head+form{padding-top:16px}
+.client-main-content .client-panel .client-panel-head+div{padding:0 16px 12px}
+.client-main-content .client-panel .client-panel-head+div .table-responsive{border:0!important}
+.client-main-content .client-panel .client-invoices{min-width:650px}
+.client-main-content .client-panel .client-invoices td{white-space:normal}
+.client-main-content .client-panel .client-invoices td:last-child{white-space:nowrap}
+.client-main-content .card{padding:20px!important}
+.client-main-content .card h1{font-size:23px!important;font-weight:700!important}
+.client-main-content .card h2{font-size:17px!important}
+.client-main-content .card .card-body{padding:18px!important}
+.client-main-content .container{max-width:900px!important;margin:0 auto!important;padding:24px 0!important}
+.client-main-content .container>.card{margin-bottom:14px}
+.client-main-content .container .alert{border-radius:5px!important}
+.client-main-content .container form.card{gap:14px!important}
+.client-main-content .container .form-label{font-weight:650!important;color:var(--text)!important}
+.client-main-content .container .form-control{min-height:41px!important}
+.client-main-content .container textarea.form-control{min-height:82px}
+.client-main-content .rn-invoices table{min-width:680px!important}
+.client-main-content .rn-invoices th{background:var(--surface-2)!important;color:var(--muted)!important}
+.client-main-content .rn-invoices td{border-color:var(--border)!important;color:var(--text)!important}
+.client-main-content .rn-invoices .rn-panel{padding:0!important;overflow:hidden}
+.client-main-content .rn-invoices .rn-panel .table-responsive{border:0!important}
+.client-main-content .rn-invoices .rn-panel table th:first-child,
+.client-main-content .rn-invoices .rn-panel table td:first-child{padding-left:17px}
+.client-main-content .rn-invoices .rn-panel table th:last-child,
+.client-main-content .rn-invoices .rn-panel table td:last-child{padding-right:17px}
+/* Storefront and checkout */
+.wrap:has(>.grid),.wrap:has(>h1){max-width:1240px!important}
+.wrap>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;gap:18px!important}
+.wrap>.grid>.card{padding:22px!important;border-radius:8px!important;border:1px solid var(--border)!important}
+.wrap>.grid>.card h2{font-size:19px!important;font-weight:700!important}
+.wrap>.grid>.card .btn{width:100%;margin-top:5px}
+.wrap>h1{font-size:26px!important;font-weight:700!important}
+.wrap>p.muted{font-size:13px}
+.wrap>.card[style*="max-width"]{border-radius:8px!important;padding:25px!important}
+.wrap>.card form .btn{min-width:150px}
+.wrap>.card form .field{margin-bottom:3px}
+.wrap>.card form .label{margin-top:14px}
+.wrap>.card form .label:first-child{margin-top:0}
+/* Authentication pages: uncluttered focused form surface */
+body:has(.wrap>.card form[action*="login"]),
+body:has(.wrap>.card form[action*="register"]){background:#f2f6f9!important}
+.wrap>.card:has(form[action*="login"]),
+.wrap>.card:has(form[action*="register"]){
+ max-width:480px!important;margin:42px auto!important;padding:30px!important;
+ border:1px solid #e1e8ed!important;border-radius:10px!important;
+ box-shadow:0 12px 35px rgba(22,48,70,.08)!important;
+}
+.wrap>.card:has(form[action*="login"]) h1,
+.wrap>.card:has(form[action*="register"]) h1{font-size:25px!important;font-weight:750!important}
+.wrap>.card:has(form[action*="login"]) form>.btn,
+.wrap>.card:has(form[action*="register"]) form>.btn{width:100%;margin-top:12px}
+.wrap>.card:has(form[action*="register"]) .field{margin-bottom:2px}
+/* Shared page titles, data grids, empty states and pagination */
+.admin-content h1,.client-main-content h1{line-height:1.25}
+.admin-page-heading p,.admin-content p.muted{color:var(--muted)}
+.pagination{gap:5px!important}
+.pagination a,.pagination span{border-radius:4px!important;border-color:var(--border)!important}
+.pagination .active span{background:var(--brand)!important;border-color:var(--brand)!important}
+.empty-state,.client-empty{color:var(--muted)}
+.admin-content .stack>.field{min-width:180px}
+.admin-content .card>.table-responsive{border:0!important;border-radius:0!important}
+.admin-content .card>.table-responsive table{margin:0}
+.admin-content .card>.table-responsive th:first-child,.admin-content .card>.table-responsive td:first-child{padding-left:17px}
+.admin-content .card>.table-responsive th:last-child,.admin-content .card>.table-responsive td:last-child{padding-right:17px}
+.admin-content .card>.table-responsive+.pagination,
+.admin-content .card>.table-responsive+div{padding:0 16px 14px}
+.admin-content .admin-page-heading h1{font-size:24px;font-weight:700}
+.admin-content .admin-page-heading p{font-size:13px}
+@media(max-width:650px){
+ .client-main-content .client-form-grid{grid-template-columns:1fr!important;padding:12px!important}
+ .client-main-content .client-form-grid textarea{grid-column:auto}
+ .client-main-content .client-welcome{align-items:flex-start!important;flex-direction:column!important}
+ .client-main-content .client-panel{margin-bottom:12px!important}
+ .client-main-content .client-panel>form{padding:12px!important}
+ .client-main-content .container{padding:12px 0!important}
+ .wrap>.card:has(form[action*="login"]),.wrap>.card:has(form[action*="register"]){margin:18px auto!important;padding:20px!important}
+ .admin-content .stack{align-items:stretch}
+ .admin-content .stack>.field{min-width:0;width:100%}
+}
+
 </style>
 </head>
 <body>
