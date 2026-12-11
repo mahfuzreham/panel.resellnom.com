@@ -1,0 +1,3 @@
+@extends('layouts.app') @section('title','Support Ticket Queue') @section('content')
+<div class="admin-page-heading"><h1>Support Tickets</h1><p>Customer support queue</p></div><section class="card"><div class="table-responsive"><table class="table"><thead><tr><th>Ticket</th><th>Client</th><th>Subject</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead><tbody>@foreach($tickets as $t)<tr><td>{{ $t->ticket_number }}</td><td>{{ $t->user->name }}</td><td>{{ $t->subject }}</td><td>{{ $t->priority }}</td><td>{{ $t->status }}</td><td>{{ $t->last_reply_at?->diffForHumans() }}</td></tr>@endforeach</tbody></table></div>{{ $tickets->links() }}</section>
+@endsection
