@@ -275,8 +275,9 @@
 </div>
 @else
 <header class="top">
- <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('products.index') }}">Resell<span>Nom</span></a>
+ <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('home') }}">Resell<span>Nom</span></a>
  <nav class="nav" aria-label="Main navigation">
+  @guest<a href="{{ route('home') }}">Home</a>@endguest
   <a href="{{ route('products.index') }}">Services</a>
   @auth<a href="{{ route('dashboard') }}">Dashboard</a><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button><form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
   @else<a href="{{ route('login') }}">Login</a><a href="{{ route('register') }}">Create account</a><button class="theme-toggle" type="button" id="theme-toggle" aria-label="Toggle color theme">☾ Theme</button>@endauth
