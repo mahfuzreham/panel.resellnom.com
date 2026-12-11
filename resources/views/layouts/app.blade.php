@@ -174,6 +174,13 @@
    </div>
   </nav>
 
+  <div class="admin-side-label">Client Portal Operations</div>
+  <nav class="admin-nav" aria-label="Client portal operations">
+   <a href="{{ route('admin.portal.tickets') }}">Support Ticket Queue</a>
+   <a href="{{ route('admin.portal.deposits') }}">Wallet Deposit Review</a>
+   <a href="{{ route('admin.portal.affiliates') }}">Affiliate Accounts</a>
+   <a href="{{ route('admin.portal.commissions') }}">Affiliate Commissions</a>
+  </nav>
   <div class="admin-side-label">Customer Area</div>
   <nav class="admin-nav" aria-label="Customer area">
    <a href="{{ route('products.index') }}"><span class="nav-icon">◫</span> View Client Portal</a>
