@@ -25,8 +25,7 @@ class ServerController extends Controller
         $servers = Server::with('groups')->latest()->paginate(20);
         $serverGroups = ServerGroup::orderBy('name')->get();
         $whmApiPermissions = [
-            ['function'=>'version','acl'=>'basic-system-info','label'=>'Basic System Information','purpose'=>'Connection test and WHM version'],
-            ['function'=>'listaccts','acl'=>'list-accts','label'=>'List Accounts','purpose'=>'Find an existing hosting account by domain'],
+            ['function'=>'listaccts','acl'=>'list-accts','label'=>'List Accounts','purpose'=>'Connection test and existing account lookup'],
             ['function'=>'createacct','acl'=>'create-acct','label'=>'Create Accounts','purpose'=>'Automatically provision a new cPanel account'],
         ];
         return view('admin.servers.index', compact('servers', 'serverGroups', 'whmApiPermissions'));
@@ -119,8 +118,8 @@ class ServerController extends Controller
     {
         try {
             $result = (new WhmApiClient($server))->testConnection();
-            $server->forceFill(['last_checked_at' => now(), 'last_check_message' => 'Connected; WHM version '.$result['version']])->save();
-            return redirect()->route('admin.servers.index')->with('status', $action.' and WHM connection verified ('.$result['version'].').');
+            $server->forceFill(['last_checked_at' => now(), 'last_check_message' => 'Connected; WHM listaccts API permission verified'])->save();
+            return redirect()->route('admin.servers.index')->with('status', $action.' and WHM account API connection verified.');
         } catch (Throwable $exception) {
             $message = $this->friendlyConnectionError($exception->getMessage());
             $server->forceFill(['last_checked_at' => now(), 'last_check_message' => $message])->save();
