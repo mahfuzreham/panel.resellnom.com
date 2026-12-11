@@ -8,6 +8,41 @@
  <div class="server-hero"><div><div class="server-kicker">Setup · Products / Services · Servers</div><h1>Servers</h1><p>Manage server connections, groups and hosting capacity.</p></div><div class="stack"><a class="btn btn-light" href="{{ route('admin.server-groups.index') }}">Server Groups</a><span class="server-kicker">{{ $servers->total() }} configured</span></div></div>
  @if(session('status'))<div class="card" style="margin-bottom:16px;border-color:#22a06b;color:#22a06b">{{ session('status') }}</div>@endif
  @if($errors->any())<div class="card" style="margin-bottom:16px;border-color:#dc6666;color:#dc6666">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+ <section class="server-panel" style="margin-bottom:20px">
+  <div class="server-kicker">WHM API · Permission diagnostics</div>
+  <h2>Required API permissions</h2>
+  <p class="server-help">These are the WHM API 1 functions currently used by ResellNom's cPanel/WHM integration. Status is based on the last connection test; functions that have not been safely tested are shown as Not tested.</p>
+  <div style="overflow-x:auto">
+   <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="text-align:left;border-bottom:1px solid var(--border)"><th style="padding:10px">API function</th><th style="padding:10px">WHM ACL / Permission</th><th style="padding:10px">Used for</th><th style="padding:10px">Status</th></tr></thead>
+    <tbody>
+    @foreach($whmApiPermissions as $permission)
+     @php
+      $tested = false; $missing = false;
+      foreach($servers as $configuredServer) {
+       $message = strtolower((string) $configuredServer->last_check_message);
+       if (str_contains($message, strtolower($permission['function']))) {
+        $tested = true;
+        if (str_contains($message, 'permission') || str_contains($message, 'privilege') || str_contains($message, 'not authorized') || str_contains($message, 'access denied')) $missing = true;
+       }
+      }
+     @endphp
+     <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:10px"><code>{{ $permission['function'] }}</code></td>
+      <td style="padding:10px"><strong>{{ $permission['acl'] }}</strong><br><span class="server-help">{{ $permission['label'] }}</span></td>
+      <td style="padding:10px">{{ $permission['purpose'] }}</td>
+      <td style="padding:10px">
+       @if($missing)<span class="server-badge" style="background:rgba(220,70,70,.13);color:#dc6666">Missing</span>
+       @elseif($tested)<span class="server-badge">Passed</span>
+       @else<span class="server-badge off">Not tested</span>@endif
+      </td>
+     </tr>
+    @endforeach
+    </tbody>
+   </table>
+  </div>
+  <p class="server-help" style="margin-top:12px">For this current WHM error, enable <strong>Basic System Information</strong> (ACL: <code>basic-system-info</code>) for the token's WHM user. ResellNom does not request the broad <code>Everything</code> privilege.</p>
+ </section>
  <div class="server-layout">
   <section class="server-panel">
    <div class="server-kicker">New connection</div><h2>Add a cPanel / WHM server</h2>
