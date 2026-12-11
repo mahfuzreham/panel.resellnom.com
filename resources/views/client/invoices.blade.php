@@ -1,0 +1,8 @@
+@extends('layouts.app')
+@section('title','My Invoices')
+@section('content')
+<style>.rn-invoices{max-width:1250px;margin:auto;color:#15213b}.rn-invoices h1{font-size:27px}.rn-invoices .rn-panel{background:#fff;border:1px solid #e5e7f2;border-radius:15px;padding:18px;margin-top:18px}.rn-invoices table{width:100%;border-collapse:collapse;min-width:620px}.rn-invoices th{text-align:left;background:#f7f8fc;color:#64748b;font-size:11px;padding:12px}.rn-invoices td{border-top:1px solid #e5e7f2;padding:13px;font-size:13px}.rn-invoices .rn-pay{display:inline-block;background:#5126d8;color:#fff;border-radius:7px;padding:7px 12px;text-decoration:none;font-weight:750;font-size:12px}</style>
+<div class="rn-invoices"><h1>Billing &amp; Invoices</h1><p class="muted">Review invoices and pay outstanding balances.</p><div class="rn-panel"><div class="table-responsive"><table><thead><tr><th>Invoice</th><th>Issue Date</th><th>Due Date</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>
+@forelse($invoices as $invoice)<tr><td>{{ $invoice->invoice_number }}</td><td>{{ $invoice->issue_date?->format('d M Y') ?? '—' }}</td><td>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</td><td>{{ $invoice->currency }} {{ number_format((float)$invoice->total,2) }}</td><td><span class="status status-{{ $invoice->status }}">{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span></td><td>@if(in_array($invoice->status,['unpaid','partially_paid','overdue'],true))<a class="rn-pay" href="{{ route('payments.create',$invoice) }}">Pay Now</a>@else—@endif</td></tr>@empty<tr><td colspan="6">No invoices found.</td></tr>@endforelse
+</tbody></table></div></div><div style="margin-top:15px">{{ $invoices->links() }}</div></div>
+@endsection
