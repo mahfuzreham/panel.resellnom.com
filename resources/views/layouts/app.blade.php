@@ -252,11 +252,11 @@
    <a href="{{ route('client.tickets.index') }}"><span class="client-nav-icon">☏</span>Support Tickets</a>
    <a href="{{ route('client.affiliate') }}"><span class="client-nav-icon">♧</span>Affiliates</a>
    <a href="{{ route('client.wallet') }}"><span class="client-nav-icon">▣</span>Wallet</a>
-   <a href="{{ route('dashboard') }}"><span class="client-nav-icon">♙</span>Account Details</a>
+   <a href="{{ route('client.account') }}" class="{{ request()->routeIs('client.account*') ? 'active' : '' }}"><span class="client-nav-icon">♙</span>Account Details</a>
   </nav>
   <div class="client-side-caption" style="margin-top:25px">ACCOUNT</div>
   <nav class="client-side-nav">
-   <a href="{{ route('dashboard') }}"><span class="client-nav-icon">⚙</span>Profile &amp; Settings</a>
+   <a href="{{ route('client.account') }}" class="{{ request()->routeIs('client.account*') ? 'active' : '' }}"><span class="client-nav-icon">⚙</span>Profile &amp; Settings</a>
    <a href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('client-logout-form').submit()"><span class="client-nav-icon">⇥</span>Logout</a>
   </nav>
   <form id="client-logout-form" method="post" action="{{ route('logout') }}" style="display:none">@csrf</form>
@@ -264,7 +264,7 @@
  <section class="client-main">
   <header class="client-topbar">
    <div class="stack"><button type="button" class="client-mobile-menu" onclick="document.getElementById('client-shell').classList.toggle('client-sidebar-open')" aria-label="Toggle client navigation">☰</button><nav class="client-top-links" aria-label="Client shortcuts"><a href="{{ route('dashboard') }}">Home</a><a href="{{ route('products.index') }}">Services⌄</a><a href="{{ route('client.domains.index') }}">Domains⌄</a><a href="{{ route('client.invoices.index') }}">Billing⌄</a><a href="{{ route('client.tickets.index') }}">Support⌄</a><a href="{{ route('client.affiliate') }}">Affiliates</a></nav></div>
-   <div class="client-top-user"><a class="client-top-icon" href="{{ route('products.index') }}" aria-label="Place an order">🛒</a><a class="client-top-icon" href="{{ route('client.tickets.index') }}" aria-label="Notifications">♧</a><span class="client-avatar">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</span><span class="client-top-user-label"><strong>{{ auth()->user()->name }}</strong><br><span style="color:#64748b">Client Area⌄</span></span></div>
+   <div class="client-top-user"><a class="client-top-icon" href="{{ route('products.index') }}" aria-label="Place an order">🛒</a><a class="client-top-icon" href="{{ route('client.tickets.index') }}" aria-label="Notifications">♧</a><span class="client-avatar">{{ strtoupper(substr(auth()->user()->name,0,2)) }}</span><a class="client-top-user-label" href="{{ route('client.account') }}" style="text-decoration:none;color:inherit"><strong>{{ auth()->user()->name }}</strong><br><span style="color:#64748b">Client Area⌄</span></a></div>
   </header>
   <main class="client-main-content">
    @if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
