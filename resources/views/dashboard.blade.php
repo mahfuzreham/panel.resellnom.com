@@ -82,9 +82,9 @@
 <div class="client-dash">
  <div class="client-welcome"><div><h1>Welcome back, {{ $user->name }} 👋</h1><p>Manage your ResellNom services, orders and billing in one place.</p></div><a class="btn client-order" href="{{ route('products.index') }}">🛒 Place New Order</a></div>
  <section class="client-stats">
-  <div class="client-stat"><div class="client-stat-icon">▤</div><div><strong>{{ $serviceCount }}</strong><span>Active / Total Services</span><a href="#client-services">View Services →</a></div></div>
+  <div class="client-stat"><div class="client-stat-icon">▤</div><div><strong>{{ $serviceCount }}</strong><span>Active / Total Services</span><a href="{{ route('client.services.index') }}">View Services →</a></div></div>
   <div class="client-stat"><div class="client-stat-icon">◎</div><div><strong>{{ $orderCount }}</strong><span>Total Orders</span><a href="{{ route('products.index') }}">Browse Services →</a></div></div>
-  <div class="client-stat"><div class="client-stat-icon">▧</div><div><strong>{{ $invoiceCount }}</strong><span>Unpaid Invoices</span><a href="#client-invoices">Review Invoices →</a></div></div>
+  <div class="client-stat"><div class="client-stat-icon">▧</div><div><strong>{{ $invoiceCount }}</strong><span>Unpaid Invoices</span><a href="{{ route('client.invoices.index') }}">Review Invoices →</a></div></div>
   <div class="client-stat"><div class="client-stat-icon">＋</div><div><strong>{{ $productCount }}</strong><span>Available Products</span><a href="{{ route('products.index') }}">Order Now →</a></div></div>
  </section>
  <div class="client-columns">
@@ -99,7 +99,7 @@
     <div class="client-panel-head"><h2>▧ &nbsp; Recent Invoices</h2></div>
     <div class="table-responsive"><table class="client-invoices"><thead><tr><th>Invoice #</th><th>Description</th><th>Due Date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
     @forelse($recentInvoices as $invoice)
-     <tr><td><a href="{{ route('payments.create',$invoice) }}">{{ $invoice->invoice_number }}</a></td><td>ResellNom service invoice</td><td>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</td><td>{{ $invoice->currency }} {{ number_format((float)$invoice->total,2) }}</td><td><span class="{{ in_array($invoice->status,['paid','cancelled'],true)?'client-paid':'client-unpaid' }}">{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span></td><td>@if(in_array($invoice->status,['unpaid','partially_paid','overdue'],true))<a class="btn btn-sm" href="{{ route('payments.create',$invoice) }}">Pay</a>@endif</td></tr>
+     <tr><td><a href="{{ route('client.invoices.index') }}">{{ $invoice->invoice_number }}</a></td><td>ResellNom service invoice</td><td>{{ $invoice->due_date?->format('d M Y') ?? '—' }}</td><td>{{ $invoice->currency }} {{ number_format((float)$invoice->total,2) }}</td><td><span class="{{ in_array($invoice->status,['paid','cancelled'],true)?'client-paid':'client-unpaid' }}">{{ ucfirst(str_replace('_',' ',$invoice->status)) }}</span></td><td>@if(in_array($invoice->status,['unpaid','partially_paid','overdue'],true))<a class="btn btn-sm" href="{{ route('payments.create',$invoice) }}">Pay</a>@endif</td></tr>
     @empty<tr><td colspan="6" class="client-empty">No invoices found.</td></tr>@endforelse
     </tbody></table></div>
    </section>
@@ -110,7 +110,7 @@
     <div class="client-account-row"><span>Email</span><strong>{{ $user->email }}</strong></div>
     <div class="client-account-row"><span>Phone</span><strong>{{ $user->phone ?: 'Not provided' }}</strong></div>
     <div class="client-account-row"><span>Member Since</span><strong>{{ $user->created_at?->format('d M Y') ?? '—' }}</strong></div>
-    <a class="client-outline" href="{{ route('dashboard') }}">Manage Account Details</a>
+    <a class="client-outline" href="{{ route('dashboard') }}">Account Overview</a>
    </section>
    <section class="client-panel"><div class="client-panel-head"><h2>⚡ &nbsp; Quick Actions</h2></div>
     <div class="client-quick"><a href="{{ route('products.index') }}"><b>▤</b>Order Hosting</a><a href="{{ route('products.index') }}"><b>◎</b>Browse Products</a><a href="#client-invoices"><b>▧</b>View Invoices</a><a href="{{ route('dashboard') }}"><b>♙</b>Account Home</a></div>
