@@ -45,7 +45,7 @@ php artisan queue:retry all
 ```
 
 ## Production worker
-For production, configure Supervisor or a systemd service to keep the worker running and restart it after deployments. Do not rely on a manually opened SSH session. Example Supervisor program (adjust the PHP and project paths to the hosting account):
+For production, configure Supervisor or a systemd service to keep the worker running and restart it after deployments. Do not rely on a manually opened SSH session. On cPanel/shared hosting without a persistent worker, use the automated cron runner documented in [CPANEL_CRON_QUEUE_SETUP.md](CPANEL_CRON_QUEUE_SETUP.md). Example Supervisor program (adjust the PHP and project paths to the hosting account):
 
 ```ini
 [program:resellnom-email-worker]
