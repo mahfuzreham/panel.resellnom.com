@@ -111,7 +111,34 @@ Route::prefix('admin/portal')->name('admin.portal.')->middleware('auth')->group(
  Route::get('/commissions',[ClientPortalAdminController::class,'commissions'])->name('commissions');
  Route::post('/commissions/{commission}/pay',[ClientPortalAdminController::class,'payCommission'])->name('commissions.pay');
 });
-\nRoute::get('/payments/shurjopay/return', [ShurjoPayController::class, 'callback'])->name('payments.shurjopay.callback');
+\nRoute::middleware('auth')->prefix('client')->name('client.')->group(function (): void {
+ Route::get('/domains',[ClientPortalController::class,'domains'])->name('domains.index');
+ Route::post('/domains',[ClientPortalController::class,'addDomain'])->name('domains.store');
+ Route::put('/domains/{domain}',[ClientPortalController::class,'updateDomain'])->name('domains.update');
+ Route::get('/tickets',[ClientPortalController::class,'tickets'])->name('tickets.index');
+ Route::get('/tickets/create',[ClientPortalController::class,'newTicket'])->name('tickets.create');
+ Route::post('/tickets',[ClientPortalController::class,'createTicket'])->name('tickets.store');
+ Route::get('/tickets/{ticket}',[ClientPortalController::class,'showTicket'])->name('tickets.show');
+ Route::post('/tickets/{ticket}/reply',[ClientPortalController::class,'replyTicket'])->name('tickets.reply');
+ Route::get('/affiliate',[ClientPortalController::class,'affiliate'])->name('affiliate');
+ Route::post('/affiliate/join',[ClientPortalController::class,'joinAffiliate'])->name('affiliate.join');
+ Route::get('/wallet',[ClientPortalController::class,'wallet'])->name('wallet');
+ Route::post('/wallet/deposit',[ClientPortalController::class,'deposit'])->name('wallet.deposit');
+ Route::get('/services',[ClientPortalController::class,'services'])->name('services.index');
+ Route::get('/invoices',[ClientPortalController::class,'invoices'])->name('invoices.index');
+});
+Route::prefix('admin/portal')->name('admin.portal.')->middleware('auth')->group(function (): void {
+ Route::get('/tickets',[ClientPortalAdminController::class,'tickets'])->name('tickets');
+ Route::post('/tickets/{ticket}/reply',[ClientPortalAdminController::class,'reply'])->name('tickets.reply');
+ Route::get('/deposits',[ClientPortalAdminController::class,'deposits'])->name('deposits');
+ Route::post('/deposits/{deposit}/review',[ClientPortalAdminController::class,'reviewDeposit'])->name('deposits.review');
+ Route::get('/affiliates',[ClientPortalAdminController::class,'affiliates'])->name('affiliates');
+ Route::post('/affiliates/{affiliate}/status',[ClientPortalAdminController::class,'affiliateStatus'])->name('affiliates.status');
+ Route::get('/commissions',[ClientPortalAdminController::class,'commissions'])->name('commissions');
+ Route::post('/commissions/{commission}/pay',[ClientPortalAdminController::class,'payCommission'])->name('commissions.pay');
+});
+
+Route::get('/payments/shurjopay/return', [ShurjoPayController::class, 'callback'])->name('payments.shurjopay.callback');
 Route::post('/payments/shurjopay/ipn', [ShurjoPayController::class, 'ipn'])->name('payments.shurjopay.ipn');
 
 Route::middleware('auth')->group(function (): void {
