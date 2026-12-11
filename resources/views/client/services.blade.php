@@ -1,0 +1,11 @@
+@extends('layouts.app')
+@section('title','My Services')
+@section('content')
+<style>.rn-client-page{max-width:1250px;margin:auto;color:#15213b}.rn-client-page h1{font-size:27px}.rn-client-page .rn-panel{background:#fff;border:1px solid #e5e7f2;border-radius:15px;padding:20px;margin-top:18px}.rn-client-page .rn-service{padding:18px 0;border-bottom:1px solid #e5e7f2;display:flex;justify-content:space-between;gap:15px;align-items:center}.rn-client-page .rn-service:last-child{border:0}.rn-client-page .rn-sub{color:#64748b;font-size:12px;margin-top:5px}.rn-client-page .rn-badge{padding:5px 10px;border-radius:30px;background:#e6f7ed;color:#137744;font-size:11px;font-weight:800}.rn-client-page .rn-service-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.rn-client-page a.rn-action{display:inline-block;padding:8px 12px;background:#5126d8;color:#fff;text-decoration:none;border-radius:8px;font-size:12px;font-weight:700}@media(max-width:650px){.rn-client-page .rn-service{align-items:flex-start;flex-direction:column}}</style>
+<div class="rn-client-page"><h1>My Services</h1><p class="muted">Manage your hosting services and view renewal information.</p>
+<div class="rn-panel">
+@forelse($services as $service)
+<article class="rn-service"><div><strong>{{ $service->product?->name ?? 'Hosting service' }}</strong><div class="rn-sub">{{ $service->domain ?: 'No domain assigned' }} · {{ $service->currency }} {{ number_format((float)$service->recurring_amount,2) }} / {{ $service->billing_cycle ?: 'cycle not set' }}</div><div class="rn-sub">Next due: {{ $service->next_due_date?->format('d M Y') ?? 'Not set' }}</div></div><div class="rn-service-actions"><span class="rn-badge">{{ ucfirst(str_replace('_',' ',$service->status)) }}</span>@if($service->status==='active' && $service->server && $service->username)<a class="rn-action" target="_blank" rel="noopener noreferrer" href="https://{{ preg_replace('/^https?:\\/\\//i','',$service->server->hostname) }}:2083">Open cPanel ↗</a>@endif</div></article>
+@empty<p class="muted">You don't have any services yet. <a href="{{ route('products.index') }}">Browse hosting plans</a>.</p>@endforelse
+</div><div style="margin-top:15px">{{ $services->links() }}</div></div>
+@endsection
