@@ -76,7 +76,12 @@ class PaymentReviewController extends Controller
             return $invoice->id;
         });
 
-        $provisioner->dispatchIfPaid($invoiceId);\n        $paidInvoice = Invoice::find($invoiceId);\n        if ($paidInvoice && $paidInvoice->status === 'paid') app(\\App\\Services\\AffiliateCommissionService::class)->recordForPaidInvoice($paidInvoice);
+        $provisioner->dispatchIfPaid($invoiceId);
+        $paidInvoice = Invoice::find($invoiceId);
+
+        if ($paidInvoice && $paidInvoice->status === 'paid') {
+            app(\App\Services\AffiliateCommissionService::class)->recordForPaidInvoice($paidInvoice);
+        }
 
         return back()->with('status', 'Payment review saved.');
     }
