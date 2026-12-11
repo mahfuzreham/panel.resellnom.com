@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ServerGroupController;
 use App\Http\Controllers\Admin\ApiProviderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
@@ -24,6 +25,10 @@ Route::get('/install', [InstallerController::class, 'index'])->name('install.ind
 Route::post('/install', [InstallerController::class, 'install'])->middleware('throttle:3,10')->name('install.run');
 
 Route::get('/', DashboardController::class)->middleware('auth')->name('dashboard');
+Route::middleware('auth')->group(function (): void {
+    Route::get('/client/services', [ClientPortalController::class, 'services'])->name('client.services.index');
+    Route::get('/client/invoices', [ClientPortalController::class, 'invoices'])->name('client.invoices.index');
+});
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
