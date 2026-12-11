@@ -3,6 +3,7 @@
 @section('content')
 <div class="card" style="max-width:460px;margin:35px auto"><h1>Create your account</h1><p class="muted">Register to order hosting, domains and servers.</p>
 <form method="post" action="{{ route('register') }}">@csrf
+<input type="hidden" name="ref" value="{{ request('ref') }}">
 <label class="label">Full name</label><input class="field" name="name" value="{{ old('name') }}" required maxlength="150">
 @error('name')<p class="error">{{ $message }}</p>@enderror
 <label class="label">Email address</label><input class="field" type="email" name="email" value="{{ old('email') }}" required>
