@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>403 · Access denied · ResellNom</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f5fb;color:#172033;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}.card{width:min(520px,calc(100% - 36px));background:#fff;border:1px solid #e2e5ef;border-radius:18px;padding:34px;box-shadow:0 18px 50px #17203312;text-align:center}.code{font-size:54px;font-weight:850;line-height:1;color:#5126d8;margin-bottom:14px}h1{font-size:23px;margin:0 0 9px}p{color:#5d6880;margin:0 0 22px}.btn{display:inline-block;padding:11px 19px;border-radius:9px;background:#5126d8;color:#fff;text-decoration:none;font-weight:750}.hint{font-size:12px;color:#7a8498;margin-top:18px}</style></head>
+<body><main class="card"><div class="code">403</div><h1>Access denied</h1><p>Your account does not have permission to open this page. Sign in with an administrator account or return to your dashboard.</p>
+@if(auth()->check())<a class="btn" href="{{ route('dashboard') }}">Back to dashboard</a>@else<a class="btn" href="{{ route('login') }}">Sign in</a>@endif
+<div class="hint">ResellNom Billing · Access is restricted to protect customer and billing data.</div></main></body></html>
