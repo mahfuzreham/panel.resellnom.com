@@ -29,11 +29,18 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:3,10');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');\nRoute::get('/email/unsubscribe/{token}', [\\App\\Http\\Controllers\\Admin\\EmailMarketingController::class, 'unsubscribe'])->name('email.unsubscribe');
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/email/unsubscribe/{token}', [\App\Http\Controllers\Admin\EmailMarketingController::class, 'unsubscribe'])->name('email.unsubscribe');
 
 Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): void {
-    Route::get('/settings/company', [CompanySettingsController::class, 'index'])->name('settings.company');\n    Route::post('/settings/company', [CompanySettingsController::class, 'update'])->name('settings.company.update');\n    Route::post('/settings/company/test-mail', [CompanySettingsController::class, 'testMail'])->name('settings.company.test-mail');\n    Route::get('/email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');\n    Route::post('/email-marketing', [EmailMarketingController::class, 'store'])->name('email-marketing.store');\n    Route::post('/email-marketing/{campaign}/test', [EmailMarketingController::class, 'test'])->name('email-marketing.test');
-    Route::post('/email-marketing/{campaign}/send', [EmailMarketingController::class, 'send'])->name('email-marketing.send');\n    Route::get('/currencies', [CurrencyController::class, 'index'])->name('currencies.index');
+    Route::get('/settings/company', [CompanySettingsController::class, 'index'])->name('settings.company');
+    Route::post('/settings/company', [CompanySettingsController::class, 'update'])->name('settings.company.update');
+    Route::post('/settings/company/test-mail', [CompanySettingsController::class, 'testMail'])->name('settings.company.test-mail');
+    Route::get('/email-marketing', [EmailMarketingController::class, 'index'])->name('email-marketing.index');
+    Route::post('/email-marketing', [EmailMarketingController::class, 'store'])->name('email-marketing.store');
+    Route::post('/email-marketing/{campaign}/test', [EmailMarketingController::class, 'test'])->name('email-marketing.test');
+    Route::post('/email-marketing/{campaign}/send', [EmailMarketingController::class, 'send'])->name('email-marketing.send');
+    Route::get('/currencies', [CurrencyController::class, 'index'])->name('currencies.index');
     Route::post('/currencies', [CurrencyController::class, 'update'])->name('currencies.update');
     Route::get('/orders', [OperationsController::class, 'orders'])->name('orders.index');
     Route::get('/invoices', [OperationsController::class, 'invoices'])->name('invoices.index');
