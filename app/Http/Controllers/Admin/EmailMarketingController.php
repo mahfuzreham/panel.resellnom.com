@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendMarketingEmail;
 use App\Models\EmailCampaign;
-use App\Models\PlatformSetting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
@@ -23,7 +24,7 @@ class EmailMarketingController extends Controller
     {
         $this->guard($request);
         $campaigns = EmailCampaign::latest()->paginate(15);
-        $audienceCount = User::whereIn('role',['client','reseller'])->where('status','active')->where('marketing_opt_in',true)->count();
+        $audienceCount = User::whereIn('role',['client','reseller'])->where('status','active')->where('marketing_opt_in',true)->whereNotNull('marketing_unsubscribe_token')->count();
         return view('admin.email-marketing.index', compact('campaigns','audienceCount'));
     }
 
@@ -58,39 +59,46 @@ class EmailMarketingController extends Controller
     public function send(Request $request, EmailCampaign $campaign): RedirectResponse
     {
         $this->guard($request);
-        abort_unless($campaign->status === 'draft', 422, 'Only draft campaigns can be sent.');
+        abort_unless($campaign->status === 'draft', 422, 'Only draft campaigns can be queued.');
         $recipients = User::whereIn('role',['client','reseller'])
             ->where('status','active')->where('marketing_opt_in',true)
             ->whereNotNull('marketing_unsubscribe_token')->orderBy('id');
 
         $count = (clone $recipients)->count();
         abort_if($count === 0, 422, 'No active clients have opted in to marketing emails.');
-        abort_if($count > 500, 422, 'This campaign has more than 500 opted-in recipients. Split the audience before sending.');
+        abort_unless(config('queue.default') !== 'sync', 422, 'Queue connection is set to sync. Set QUEUE_CONNECTION=database and run a queue worker before sending.');
 
-        CompanySettingsController::applyMailConfig();
-        $sent = 0; $failed = 0;
-        $companyName = PlatformSetting::where('key','company.name')->value('value') ?: config('app.name');
-        $recipients->chunkById(50, function ($users) use ($campaign, &$sent, &$failed, $companyName): void {
-            foreach ($users as $user) {
-                $unsubscribe = route('email.unsubscribe', ['token'=>$user->marketing_unsubscribe_token]);
-                $html = $campaign->body_html
-                    . '<hr><p style="font-size:12px;color:#666">You receive this message because you opted in to updates from '.e($companyName).'. '
-                    . '<a href="'.e($unsubscribe).'">Unsubscribe</a></p>';
-                try {
-                    Mail::html($html, function ($message) use ($user, $campaign): void {
-                        $message->to($user->email, $user->name)->subject($campaign->subject);
-                    });
-                    $sent++;
-                } catch (Throwable) {
-                    $failed++;
+        DB::transaction(function () use ($campaign, $recipients, $count): void {
+            $campaign->update([
+                'status'=>'queued','recipient_count'=>$count,'queued_count'=>$count,
+                'sent_count'=>0,'failed_count'=>0,'sent_at'=>null,'completed_at'=>null,
+            ]);
+
+            $recipients->chunkById(200, function ($users) use ($campaign): void {
+                foreach ($users as $user) {
+                    DB::table('email_campaign_recipients')->insertOrIgnore([
+                        'email_campaign_id'=>$campaign->id,
+                        'user_id'=>$user->id,
+                        'email'=>$user->email,
+                        'status'=>'queued',
+                        'created_at'=>now(),
+                        'updated_at'=>now(),
+                    ]);
                 }
-            }
+            });
+
+            DB::table('email_campaign_recipients')
+                ->where('email_campaign_id',$campaign->id)
+                ->where('status','queued')
+                ->orderBy('id')
+                ->chunkById(200, function ($rows) use ($campaign): void {
+                    foreach ($rows as $row) {
+                        SendMarketingEmail::dispatch($campaign->id, (int)$row->user_id)->onQueue('emails');
+                    }
+                });
         });
-        $campaign->update([
-            'status'=>$failed > 0 && $sent === 0 ? 'failed' : 'sent',
-            'recipient_count'=>$count,'sent_count'=>$sent,'failed_count'=>$failed,'sent_at'=>now(),
-        ]);
-        return back()->with('status',"Campaign processed: {$sent} sent, {$failed} failed. Only opted-in active clients were included.");
+
+        return back()->with('status',"Campaign queued for {$count} opted-in recipients. Keep the email queue worker running to deliver messages.");
     }
 
     public function unsubscribe(string $token): View
