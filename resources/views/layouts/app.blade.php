@@ -139,9 +139,9 @@
     </div>
    </div>
 
-   <div class="admin-menu-group">
-    <button type="button" class="admin-menu-toggle" aria-expanded="false"><span class="nav-icon">🌐</span><span class="menu-label">Domains</span><span class="menu-chevron">⌄</span></button>
-    <div class="admin-submenu"><span class="admin-submenu-disabled">Domain Search <small>Planned</small></span><span class="admin-submenu-disabled">Registrars <small>Planned</small></span><span class="admin-submenu-disabled">TLD Pricing <small>Planned</small></span></div>
+   <div class="admin-menu-group {{ request()->routeIs('admin.api-providers.*') ? 'is-open' : '' }}">
+    <button type="button" class="admin-menu-toggle {{ request()->routeIs('admin.api-providers.*') ? 'active' : '' }}" aria-expanded="{{ request()->routeIs('admin.api-providers.*') ? 'true' : 'false' }}"><span class="nav-icon">🌐</span><span class="menu-label">Reseller APIs</span><span class="menu-chevron">⌄</span></button>
+    <div class="admin-submenu"><a href="{{ route('admin.api-providers.index') }}" class="{{ request()->routeIs('admin.api-providers.*') ? 'active' : '' }}">API Providers</a></div>
    </div>
 
    <div class="admin-menu-group">
