@@ -448,6 +448,105 @@ body:has(.wrap>.card form[action*="register"]){background:#f2f6f9!important}
  .admin-content .stack>.field{min-width:0;width:100%}
 }
 
+
+/* FINAL CLIENT PORTAL VISUAL CORRECTION — match supplied HostMDN reference */
+.client-shell{
+ display:grid!important;
+ grid-template-columns:clamp(230px,17vw,310px) minmax(0,1fr)!important;
+ background:#f5f6f7!important;color:#343b40!important;
+}
+.client-sidebar{
+ width:auto!important;min-width:0!important;height:100vh!important;min-height:100vh!important;
+ position:sticky!important;top:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+ padding:0 14px 24px!important;background:#fff!important;color:#68727a!important;
+ border-right:1px solid #e3e6e8!important;box-shadow:none!important;
+ scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+.client-sidebar::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.client-brand{
+ display:flex!important;height:66px!important;min-height:66px!important;
+ margin:0 -14px!important;padding:0 18px!important;
+ border-bottom:1px solid #e5e7e9!important;color:#35a65a!important;
+ font-size:24px!important;font-weight:850!important;letter-spacing:-.8px!important;
+}
+.client-brand small{color:#78828a!important;font-size:10px!important}
+.client-brand-mark{display:none!important}
+.client-side-caption{display:block!important;padding:17px 12px 8px!important;color:#92999e!important;font-size:11px!important;letter-spacing:.04em!important}
+.client-side-nav{display:flex!important;flex-direction:column!important;gap:2px!important}
+.client-side-nav a{
+ display:flex!important;align-items:center!important;min-height:38px!important;
+ padding:9px 12px!important;border-radius:7px!important;
+ color:#68727a!important;font-size:14px!important;font-weight:500!important;
+}
+.client-side-nav a:hover,.client-side-nav a.active{background:#e8f2fb!important;color:#3285b5!important}
+.client-side-nav .client-nav-icon{width:19px!important;flex:0 0 19px!important;color:inherit!important;font-size:15px!important}
+.client-main{min-width:0!important;background:#f5f6f7!important}
+.client-topbar{
+ position:sticky!important;top:0!important;z-index:20!important;height:66px!important;
+ padding:0 24px!important;background:#fff!important;border-bottom:1px solid #e5e7e9!important;
+ box-shadow:none!important;
+}
+.client-top-links{display:flex!important;align-items:center!important;gap:22px!important}
+.client-top-links a{color:#68727a!important;font-size:14px!important;font-weight:550!important}
+.client-top-links a:hover{color:#2785b8!important}
+.client-top-user{gap:13px!important;color:#46515a!important}
+.client-top-icon{font-size:18px!important;color:#727b82!important}
+.client-avatar{width:42px!important;height:42px!important;flex:0 0 42px!important;background:#e8f1f7!important;color:#2785b8!important}
+.client-main-content{
+ width:100%!important;max-width:none!important;margin:0!important;
+ padding:24px 24px!important;background:#f5f6f7!important;color:#343b40!important;
+}
+.client-main-content h1,.client-main-content h2,.client-main-content h3,
+.client-main-content .rn-client-page h1,.client-main-content .rn-invoices h1{
+ color:#343b40!important;font-weight:600!important;letter-spacing:-.02em!important;
+}
+.client-main-content p,.client-main-content .muted,
+.client-main-content .rn-client-page .rn-sub{color:#77818a!important}
+.client-main-content .rn-client-page{max-width:none!important;margin:0!important;color:#343b40!important}
+.client-main-content .rn-client-page h1{font-size:22px!important;margin:0 0 8px!important}
+.client-main-content .rn-client-page>p{font-size:14px!important;margin:0 0 18px!important}
+.client-main-content .rn-client-page .rn-panel{
+ display:block!important;width:100%!important;min-height:110px!important;
+ margin:0!important;padding:18px!important;background:#fff!important;
+ color:#343b40!important;border:1px solid #e1e5e8!important;
+ border-radius:6px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;
+}
+.client-main-content .rn-client-page .rn-panel>p,
+.client-main-content .rn-client-page .rn-panel>.muted{
+ color:#77818a!important;background:transparent!important;
+ font-size:14px!important;line-height:1.6!important;margin:0!important;padding:0!important;
+}
+.client-main-content .rn-client-page .rn-service{border-color:#e6eaed!important}
+.client-main-content .rn-client-page .rn-badge{background:#e3f5e9!important;color:#269653!important;border-radius:4px!important}
+.client-main-content .rn-client-page a.rn-action{background:#29a75a!important;color:#fff!important;border-radius:4px!important}
+.client-main-content .client-panel,.client-main-content .rn-invoices .rn-panel{
+ background:#fff!important;color:#343b40!important;border:1px solid #e1e5e8!important;
+ border-radius:6px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;
+}
+.client-main-content .client-panel-head h2{color:#3d454b!important}
+.client-main-content .client-invoices th{background:#f4f6f8!important;color:#68747c!important}
+.client-main-content .client-invoices td{color:#4b555c!important;border-color:#e9edef!important}
+.client-main-content .field,.client-main-content .form-control,.client-main-content .form-select{
+ background:#fff!important;color:#37434b!important;border:1px solid #dce2e6!important;border-radius:4px!important;
+}
+.client-main-content .btn{border-radius:4px!important}
+.client-main-content .btn-success,.client-main-content .client-order{background:#29a75a!important;border-color:#29a75a!important;color:#fff!important}
+@media(max-width:900px){
+ .client-shell{grid-template-columns:1fr!important}
+ .client-sidebar{position:fixed!important;left:-105%!important;top:0!important;width:min(310px,84vw)!important;z-index:60!important;transition:left .2s!important}
+ .client-shell.client-sidebar-open .client-sidebar{left:0!important}
+ .client-topbar{height:58px!important;padding:0 13px!important}
+ .client-main-content{padding:17px 13px!important}
+ .client-top-links{gap:11px!important}
+ .client-top-links a{font-size:12px!important}
+}
+@media(max-width:600px){
+ .client-top-links a:nth-child(n+3){display:none!important}
+ .client-main-content{padding:15px 11px!important}
+ .client-topbar{height:58px!important;padding:0 11px!important}
+ .client-top-user{gap:7px!important}
+}
+
 </style>
 </head>
 <body>
