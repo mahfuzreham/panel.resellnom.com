@@ -11,7 +11,7 @@
  <section class="server-panel" style="margin-bottom:20px">
   <div class="server-kicker">WHM API · Permission diagnostics</div>
   <h2>Required API permissions</h2>
-  <p class="server-help">These are the WHM API 1 functions currently used by ResellNom's cPanel/WHM integration. Status is based on the last connection test; functions that have not been safely tested are shown as Not tested.</p>
+  <p class="server-help">These are the WHM API 1 functions used by ResellNom. The connection test now checks listaccts; it does not request or check server version.</p>
   <div style="overflow-x:auto">
    <table style="width:100%;border-collapse:collapse;font-size:13px">
     <thead><tr style="text-align:left;border-bottom:1px solid var(--border)"><th style="padding:10px">API function</th><th style="padding:10px">WHM ACL / Permission</th><th style="padding:10px">Used for</th><th style="padding:10px">Status</th></tr></thead>
@@ -41,7 +41,7 @@
     </tbody>
    </table>
   </div>
-  <p class="server-help" style="margin-top:12px">For this current WHM error, enable <strong>Basic System Information</strong> (ACL: <code>basic-system-info</code>) for the token's WHM user. ResellNom does not request the broad <code>Everything</code> privilege.</p>
+  <p class="server-help" style="margin-top:12px">Enable only the ACL permissions required by the functions above for the token's WHM user. ResellNom does not require <code>basic-system-info</code> or the broad <code>Everything</code> privilege.</p>
  </section>
  <div class="server-layout">
   <section class="server-panel">
