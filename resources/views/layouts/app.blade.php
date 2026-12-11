@@ -194,6 +194,42 @@
   </main>
  </section>
 </div>
+@elseif(auth()->check())
+<style>
+.client-shell{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr);background:#f5f6ff;color:#111827}.client-sidebar{background:linear-gradient(165deg,#17213e 0%,#17213e 62%,#4c1d95 100%);color:#e8edff;padding:22px 12px;min-height:100vh;position:sticky;top:0;height:100vh;overflow-y:auto}.client-brand{display:flex;align-items:center;gap:10px;padding:0 9px 32px;color:#fff;text-decoration:none;font-size:23px;font-weight:850;letter-spacing:-.7px}.client-brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#4f46e5);display:grid;place-items:center;font-size:21px}.client-side-nav{display:flex;flex-direction:column;gap:5px}.client-side-nav a{display:flex;align-items:center;gap:12px;padding:13px 13px;border-radius:10px;color:#e0e7ff;text-decoration:none;font-size:14px;font-weight:600}.client-side-nav a:hover,.client-side-nav a.active{background:#4b2acb;color:#fff}.client-side-nav .client-nav-icon{width:20px;text-align:center;font-size:16px}.client-side-caption{padding:0 12px 12px;color:#aebbe0;font-size:11px}.client-main{min-width:0}.client-topbar{height:73px;background:#fff;border-bottom:1px solid #e8eaf4;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:16px;position:sticky;top:0;z-index:20}.client-top-links{display:flex;align-items:center;gap:25px}.client-top-links a{color:#111827;text-decoration:none;font-weight:650;font-size:14px}.client-top-user{display:flex;align-items:center;gap:12px;color:#111827;font-size:13px}.client-avatar{width:42px;height:42px;border-radius:50%;background:#542bd8;color:white;display:grid;place-items:center;font-weight:800}.client-topbar form{margin:0}.client-topbar .btn{border-radius:8px;background:#f3f0ff;color:#4c1d95!important;border-color:#e5ddff}.client-main-content{padding:26px;max-width:1600px;margin:0 auto}.client-mobile-menu{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;color:#17213e}.client-shell .alert{margin:0 0 16px}
+@media(max-width:900px){.client-shell{grid-template-columns:1fr}.client-sidebar{position:fixed;z-index:50;left:-270px;top:0;width:250px;transition:left .2s;box-shadow:12px 0 35px #0003}.client-shell.client-sidebar-open .client-sidebar{left:0}.client-mobile-menu{display:inline-flex}.client-topbar{padding:0 15px}.client-top-links{gap:12px}.client-top-links a:nth-child(n+3){display:none}.client-main-content{padding:18px 14px}}
+@media(max-width:520px){.client-top-user-label{display:none}.client-main-content{padding:15px 11px}.client-topbar{height:62px}}
+</style>
+<div class="client-shell" id="client-shell">
+ <aside class="client-sidebar" aria-label="Client navigation">
+  <a class="client-brand" href="{{ route('dashboard') }}"><span class="client-brand-mark">☁</span><span>ResellNom<small style="display:block;font-size:10px;font-weight:500;letter-spacing:.02em;color:#c4c9e8">Hosting · Domain · Server</small></span></a>
+  <div class="client-side-caption">CLIENT ACCOUNT</div>
+  <nav class="client-side-nav">
+   <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="client-nav-icon">⌂</span>Client Area</a>
+   <a href="{{ route('dashboard') }}#client-services"><span class="client-nav-icon">▤</span>My Services</a>
+   <a href="{{ route('products.index') }}"><span class="client-nav-icon">◎</span>Order Services</a>
+   <a href="{{ route('dashboard') }}#client-invoices"><span class="client-nav-icon">▧</span>Billing &amp; Invoices</a>
+   <a href="{{ route('dashboard') }}"><span class="client-nav-icon">♙</span>Account Details</a>
+  </nav>
+  <div class="client-side-caption" style="margin-top:25px">ACCOUNT</div>
+  <nav class="client-side-nav">
+   <a href="{{ route('dashboard') }}"><span class="client-nav-icon">⚙</span>Profile &amp; Settings</a>
+   <a href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('client-logout-form').submit()"><span class="client-nav-icon">⇥</span>Logout</a>
+  </nav>
+  <form id="client-logout-form" method="post" action="{{ route('logout') }}" style="display:none">@csrf</form>
+ </aside>
+ <section class="client-main">
+  <header class="client-topbar">
+   <div class="stack"><button type="button" class="client-mobile-menu" onclick="document.getElementById('client-shell').classList.toggle('client-sidebar-open')" aria-label="Toggle client navigation">☰</button><nav class="client-top-links" aria-label="Client shortcuts"><a href="{{ route('dashboard') }}">Home</a><a href="{{ route('products.index') }}">Services</a><a href="{{ route('products.index') }}">Domains</a><a href="{{ route('dashboard') }}#client-invoices">Billing</a></nav></div>
+   <div class="client-top-user"><span class="client-top-user-label"><strong>{{ auth()->user()->name }}</strong><br><span style="color:#64748b">Client Area</span></span><span class="client-avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-sm" type="submit">Logout</button></form></div>
+  </header>
+  <main class="client-main-content">
+   @if(session('status'))<div class="alert" role="status">{{ session('status') }}</div>@endif
+   @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Please check the following:</strong><ul style="margin:7px 0 0;padding-left:20px">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+   @yield('content')
+  </main>
+ </section>
+</div>
 @else
 <header class="top">
  <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('products.index') }}">Resell<span>Nom</span></a>
