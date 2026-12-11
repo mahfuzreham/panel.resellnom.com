@@ -24,7 +24,12 @@ class ServerController extends Controller
         $this->authorizeAdmin($request);
         $servers = Server::with('groups')->latest()->paginate(20);
         $serverGroups = ServerGroup::orderBy('name')->get();
-        return view('admin.servers.index', compact('servers', 'serverGroups'));
+        $whmApiPermissions = [
+            ['function'=>'version','acl'=>'basic-system-info','label'=>'Basic System Information','purpose'=>'Connection test and WHM version'],
+            ['function'=>'listaccts','acl'=>'list-accts','label'=>'List Accounts','purpose'=>'Find an existing hosting account by domain'],
+            ['function'=>'createacct','acl'=>'create-acct','label'=>'Create Accounts','purpose'=>'Automatically provision a new cPanel account'],
+        ];
+        return view('admin.servers.index', compact('servers', 'serverGroups', 'whmApiPermissions'));
     }
 
     public function store(Request $request): RedirectResponse
