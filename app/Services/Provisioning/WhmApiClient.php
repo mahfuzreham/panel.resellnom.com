@@ -64,9 +64,17 @@ class WhmApiClient
 
     public function testConnection(): array
     {
-        $payload = $this->request('version');
+        // listaccts verifies the token can access the WHM account API.
+        // No server-version privilege is required for ResellNom provisioning.
+        $payload = $this->request('listaccts', ['limit' => 1]);
+        $accounts = data_get($payload, 'data.acct', []);
+        if (! is_array($accounts)) {
+            throw new RuntimeException('WHM listaccts returned an unexpected response.');
+        }
+
         return [
-            'version' => (string) data_get($payload, 'version', 'Connected'),
+            'account_api' => 'listaccts',
+            'account_count_returned' => count($accounts),
             'hostname' => $this->server->hostname,
             'ip_address' => $this->server->ip_address,
             'nameservers' => array_values(array_filter([$this->server->nameserver1, $this->server->nameserver2])),
