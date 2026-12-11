@@ -86,7 +86,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
     Route::post('/payment-methods/{paymentMethod}/toggle', [PaymentMethodController::class, 'toggle'])->name('payment-methods.toggle');
 });
 
-\nRoute::middleware('auth')->prefix('client')->name('client.')->group(function (): void {
+
+Route::middleware('auth')->prefix('client')->name('client.')->group(function (): void {
  Route::get('/domains',[ClientPortalController::class,'domains'])->name('domains.index');
  Route::post('/domains',[ClientPortalController::class,'addDomain'])->name('domains.store');
  Route::put('/domains/{domain}',[ClientPortalController::class,'updateDomain'])->name('domains.update');
@@ -98,7 +99,8 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
  Route::get('/affiliate',[ClientPortalController::class,'affiliate'])->name('affiliate');
  Route::post('/affiliate/join',[ClientPortalController::class,'joinAffiliate'])->name('affiliate.join');
  Route::get('/wallet',[ClientPortalController::class,'wallet'])->name('wallet');
- Route::post('/wallet/deposit',[ClientPortalController::class,'deposit'])->name('wallet.deposit');\n Route::post('/wallet/pay/{invoice}',[ClientPortalController::class,'payInvoice'])->name('wallet.pay');
+ Route::post('/wallet/deposit',[ClientPortalController::class,'deposit'])->name('wallet.deposit');
+ Route::post('/wallet/pay/{invoice}',[ClientPortalController::class,'payInvoice'])->name('wallet.pay');
  Route::get('/services',[ClientPortalController::class,'services'])->name('services.index');
  Route::get('/invoices',[ClientPortalController::class,'invoices'])->name('invoices.index');
 });
@@ -110,9 +112,11 @@ Route::prefix('admin/portal')->name('admin.portal.')->middleware('auth')->group(
  Route::get('/affiliates',[ClientPortalAdminController::class,'affiliates'])->name('affiliates');
  Route::post('/affiliates/{affiliate}/status',[ClientPortalAdminController::class,'affiliateStatus'])->name('affiliates.status');
  Route::get('/commissions',[ClientPortalAdminController::class,'commissions'])->name('commissions');
- Route::post('/commissions/{commission}/approve',[ClientPortalAdminController::class,'approveCommission'])->name('commissions.approve');\n Route::post('/commissions/{commission}/pay',[ClientPortalAdminController::class,'payCommission'])->name('commissions.pay');
+ Route::post('/commissions/{commission}/approve',[ClientPortalAdminController::class,'approveCommission'])->name('commissions.approve');
+ Route::post('/commissions/{commission}/pay',[ClientPortalAdminController::class,'payCommission'])->name('commissions.pay');
 });
-\nRoute::middleware('auth')->prefix('client')->name('client.')->group(function (): void {
+
+Route::middleware('auth')->prefix('client')->name('client.')->group(function (): void {
  Route::get('/domains',[ClientPortalController::class,'domains'])->name('domains.index');
  Route::post('/domains',[ClientPortalController::class,'addDomain'])->name('domains.store');
  Route::put('/domains/{domain}',[ClientPortalController::class,'updateDomain'])->name('domains.update');
