@@ -76,7 +76,8 @@ class ApiProviderController extends Controller
             $ok = $response->successful();
             $message = $ok ? 'HTTP '.$response->status().' — endpoint reachable.' : 'HTTP '.$response->status().' — provider rejected the test request.';
             $apiProvider->update(['last_tested_at'=>now(),'last_test_status'=>$ok?'success':'failed','last_test_message'=>$message,'is_enabled'=>$ok]);
-            return back()->with($ok?'status':'errors', $ok ? $message.' Provider enabled.' : ['provider'=>$message]);
+            if ($ok) return back()->with('status', $message.' Provider enabled.');
+            return back()->withErrors(['provider'=>$message]);
         } catch (Throwable $e) {
             $message = mb_substr($e->getMessage(),0,500);
             $apiProvider->update(['last_tested_at'=>now(),'last_test_status'=>'failed','last_test_message'=>$message,'is_enabled'=>false]);
