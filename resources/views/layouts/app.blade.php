@@ -547,6 +547,158 @@ body:has(.wrap>.card form[action*="register"]){background:#f2f6f9!important}
  .client-top-user{gap:7px!important}
 }
 
+
+/* ResellNom UI completion pass: admin, client subpages, storefront and auth */
+:root{--rn-blue:#2581b7;--rn-green:#29a75a;--rn-line:#e1e6eb}
+.admin-content{max-width:none!important;padding:25px 24px!important}
+.admin-content .admin-page-heading{align-items:center!important;margin-bottom:20px!important}
+.admin-content .admin-page-heading h1{font-size:24px!important;font-weight:650!important;margin:0 0 5px!important}
+.admin-content .admin-page-heading p{font-size:13px!important;margin:0!important;color:#aeb9c5!important}
+.admin-content .admin-page-heading>.status{margin-left:auto}
+.admin-content>.card,.admin-content form.card,.admin-content section.card{
+ background:#303030!important;border:1px solid #454545!important;border-radius:5px!important;
+ box-shadow:0 2px 7px rgba(0,0,0,.13)!important;padding:18px!important;
+}
+.admin-content .table-responsive{border:0!important;border-radius:4px!important;overflow-x:auto!important}
+.admin-content .table{min-width:650px!important;border-collapse:collapse!important}
+.admin-content .table thead th{background:#292929!important;color:#aeb9c5!important;border-color:#414141!important;font-size:11px!important;letter-spacing:.04em!important;text-transform:uppercase!important}
+.admin-content .table td{color:#ddd!important;border-color:#414141!important;padding:12px 13px!important}
+.admin-content .table tbody tr:hover{background:#383838!important}
+.admin-content .table .muted{color:#a6a6a6!important}
+.admin-content .stack{gap:12px!important}
+.admin-content .stack .label,.admin-content .label{color:#c8d0da!important}
+.admin-content .field,.admin-content .form-control,.admin-content .form-select{
+ min-height:39px!important;background:#383838!important;color:#eee!important;
+ border:1px solid #505050!important;border-radius:4px!important;
+}
+.admin-content textarea.field,.admin-content textarea.form-control{min-height:95px!important}
+.admin-content .btn{min-height:36px!important;border-radius:4px!important;font-weight:650!important}
+.admin-content .btn-light,.admin-content .btn-outline-primary,.admin-content .btn-outline-secondary{
+ background:#3a424c!important;color:#e5edf5!important;border-color:#56616d!important;
+}
+.admin-content .btn-success{background:#299b59!important;border-color:#299b59!important}
+.admin-content h2{font-size:17px!important;font-weight:650!important}
+.admin-content hr{border-color:#454545!important}
+.admin-content code{color:#9fd5ff!important}
+.admin-content .pagination{padding:15px 0 0!important}
+.admin-content .pagination a,.admin-content .pagination span{background:#383838!important;color:#ddd!important;border-color:#505050!important;border-radius:4px!important}
+.admin-content .pagination .active span{background:#2581b7!important;color:#fff!important;border-color:#2581b7!important}
+.admin-content input[type=checkbox]{accent-color:#2581b7}
+.admin-content .status{border-radius:3px!important}
+.admin-content .status-active,.admin-content .status-approved,.admin-content .status-paid{background:#174b35!important;color:#8be0ae!important;border-color:#286747!important}
+.admin-content .status-pending,.admin-content .status-unpaid,.admin-content .status-overdue{background:#55421c!important;color:#f4cf79!important;border-color:#78602b!important}
+.admin-content .status-failed,.admin-content .status-rejected,.admin-content .status-suspended{background:#542b30!important;color:#ffb0b0!important;border-color:#754047!important}
+.admin-content .grid>.card{min-width:0}
+.admin-content .grid>.card h2{margin:8px 0 0;font-size:25px!important}
+.admin-content .grid>.card .muted{color:#a6a6a6!important}
+.admin-content .gateway-form{gap:13px!important}
+.admin-content .gateway-form h2{border-bottom:1px solid #454545;padding-bottom:10px}
+.admin-content .gateway-form .border{border-color:#505050!important}
+.admin-content .review-form{min-width:155px}
+.admin-content .admin-page-heading a:not(.btn){color:#7fc7f1}
+.admin-content .server-edit-card,.admin-content .setup-card,.admin-content .sg-card,.admin-content .em-card{
+ background:#303030!important;border-color:#454545!important;border-radius:5px!important;color:#ddd!important;
+}
+.admin-content .server-edit-head p,.admin-content .setup-head p,.admin-content .sg-head p,.admin-content .em-head p{color:#a6a6a6!important}
+.admin-content .server-edit-note,.admin-content .setup-note,.admin-content .sg-meta,.admin-content .em-note{color:#a6a6a6!important}
+.admin-content .server-edit-field label,.admin-content .setup-card label,.admin-content .sg-form label,.admin-content .em-card label{color:#c8d0da!important}
+.admin-content .em-stat,.admin-content .sg-edit{background:#292929!important;border-color:#454545!important}
+.admin-content .em-card h2,.admin-content .sg-card h2,.admin-content .setup-card h2{color:#e6e6e6!important}
+.admin-content .whmcs-card,.admin-content .whmcs-stat{background:#303030!important;border-color:#454545!important;color:#ddd!important}
+.admin-content .whmcs-table th{background:#292929!important;color:#aaa!important}
+.admin-content .whmcs-table td{border-color:#414141!important;color:#ddd!important}
+.admin-content .whmcs-btn{background:#383838!important;color:#eee!important;border-color:#505050!important}
+.admin-content .whmcs-btn.primary{background:#2581b7!important;color:#fff!important;border-color:#2581b7!important}
+/* Client account, domains, invoices, wallet, affiliates and tickets */
+.client-main-content .client-dash{max-width:none!important}
+.client-main-content .client-welcome h1{font-size:22px!important;font-weight:600!important;color:#343b40!important}
+.client-main-content .client-welcome p{font-size:14px!important;color:#77818a!important}
+.client-main-content .client-panel{
+ background:#fff!important;border:1px solid #e1e5e8!important;border-radius:6px!important;
+ box-shadow:0 1px 2px rgba(0,0,0,.04)!important;padding:17px!important;margin-bottom:16px!important;
+}
+.client-main-content .client-panel-head{border-bottom:1px solid #e9edef!important;padding-bottom:12px!important;margin-bottom:12px!important}
+.client-main-content .client-panel-head h2{font-size:15px!important;font-weight:650!important;color:#3d454b!important}
+.client-main-content .client-panel-icon{background:#edf5fa!important;color:#3988b4!important;border-radius:5px!important}
+.client-main-content .client-form-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;padding:10px 0 0!important}
+.client-main-content .client-form-grid>*{min-width:0!important}
+.client-main-content .client-form-grid textarea{grid-column:1/-1!important}
+.client-main-content .client-form-grid button{justify-self:start!important}
+.client-main-content .client-service{border:0!important;border-bottom:1px solid #edf0f2!important;border-radius:0!important;background:#fff!important;padding:13px 4px!important}
+.client-main-content .client-service:last-child{border-bottom:0!important}
+.client-main-content .client-service-main strong{color:#39434a!important}
+.client-main-content .client-service-main small,.client-main-content .client-service-due{color:#7b858c!important}
+.client-main-content .client-account-row{border-color:#edf0f2!important}
+.client-main-content .client-account-row span{color:#77818a!important}
+.client-main-content .client-account-row strong{color:#39434a!important}
+.client-main-content .client-outline{background:#fff!important;border:1px solid #8bb7cc!important;color:#2785b8!important;border-radius:4px!important}
+.client-main-content .client-quick a,.client-main-content .client-quick a:nth-child(n){border-radius:5px!important}
+.client-main-content .client-invoices{min-width:680px!important}
+.client-main-content .client-invoices th{background:#f4f6f8!important;color:#68747c!important}
+.client-main-content .client-invoices td{background:#fff!important;color:#4b555c!important;border-color:#e9edef!important}
+.client-main-content .rn-invoices{max-width:none!important;color:#343b40!important}
+.client-main-content .rn-invoices h1{font-size:22px!important;color:#343b40!important}
+.client-main-content .rn-invoices>p{color:#77818a!important}
+.client-main-content .rn-invoices .rn-panel{margin-top:14px!important;padding:0!important;overflow:hidden!important;background:#fff!important;border:1px solid #e1e5e8!important;border-radius:6px!important}
+.client-main-content .rn-invoices table{min-width:680px!important}
+.client-main-content .rn-invoices th{background:#f4f6f8!important;color:#68747c!important}
+.client-main-content .rn-invoices td{color:#4b555c!important;border-color:#e9edef!important}
+.client-main-content .rn-invoices .rn-pay{background:#29a75a!important;border-radius:4px!important}
+.client-main-content .client-dash>.client-panel>h2{font-size:15px!important}
+.client-main-content .client-dash>.client-panel>h1{font-size:25px!important;color:#343b40!important}
+.client-main-content .client-dash .status{border-radius:4px!important}
+.client-main-content .client-dash .table-responsive{border:1px solid #e3e7e9!important;border-radius:5px!important}
+.client-main-content .client-dash .table{min-width:620px!important}
+.client-main-content .client-dash .table th{background:#f4f6f8!important;color:#68747c!important}
+.client-main-content .client-dash .table td{color:#4b555c!important;border-color:#e9edef!important}
+.client-main-content .client-dash .field{margin:0!important}
+.client-main-content .client-dash .btn{border-radius:4px!important}
+.client-main-content .client-dash .client-order{background:#29a75a!important;border-color:#29a75a!important}
+/* Public storefront and product cards */
+body:has(.home-landing) .wrap,body:has(.home-landing) .container{width:100%!important;max-width:1240px!important}
+.home-landing{max-width:1240px!important}
+.home-hero{border-radius:8px!important}
+.home-primary{background:#29a75a!important;color:#fff!important}
+.home-secondary{border-radius:5px!important}
+.home-service{border-radius:6px!important;box-shadow:0 2px 8px rgba(0,0,0,.045)!important}
+body:has(.wrap>.grid) .wrap{max-width:1240px!important;margin:28px auto!important}
+.wrap>h1{font-size:27px!important;font-weight:650!important}
+.wrap>.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))!important;gap:17px!important;margin-top:18px!important}
+.wrap>.grid>.card{border-radius:6px!important;border:1px solid #e1e5e8!important;box-shadow:0 2px 7px rgba(0,0,0,.045)!important;padding:20px!important}
+.wrap>.grid>.card h2{font-size:18px!important;font-weight:700!important}
+.wrap>.grid>.card .btn{width:100%!important;background:#29a75a!important;border-color:#29a75a!important;border-radius:4px!important}
+.wrap>.grid>.card>div[style*="font-size:25px"]{font-size:24px!important;color:#263746!important}
+.wrap>.card[style*="max-width"]{border-radius:7px!important;border:1px solid #e1e5e8!important;box-shadow:0 3px 15px rgba(0,0,0,.05)!important;padding:25px!important}
+.wrap>.card[style*="max-width"] h1{font-size:24px!important;font-weight:700!important}
+.wrap>.card[style*="max-width"] .btn{background:#29a75a!important;border-color:#29a75a!important;border-radius:4px!important}
+body:has(.wrap>.card form[action*="login"]),body:has(.wrap>.card form[action*="register"]){background:#f3f5f6!important}
+.wrap>.card:has(form[action*="login"]),.wrap>.card:has(form[action*="register"]){
+ max-width:470px!important;margin:36px auto!important;padding:28px!important;
+ border-radius:7px!important;border:1px solid #e1e5e8!important;
+ box-shadow:0 5px 24px rgba(20,40,60,.07)!important;
+}
+.wrap>.card:has(form[action*="login"]) h1,.wrap>.card:has(form[action*="register"]) h1{font-size:25px!important;font-weight:700!important}
+.wrap>.card:has(form[action*="login"]) .btn,.wrap>.card:has(form[action*="register"]) .btn{width:100%!important;background:#29a75a!important;border-color:#29a75a!important;border-radius:4px!important;margin-top:10px}
+.wrap>.card:has(form[action*="login"]) .field,.wrap>.card:has(form[action*="register"]) .field{border-radius:4px!important}
+.container.py-4{max-width:780px!important}
+.container.py-4>.card{border:1px solid #e1e5e8!important;border-radius:6px!important;box-shadow:0 2px 8px rgba(0,0,0,.04)!important}
+.container.py-4>.card .btn{background:#29a75a!important;border-color:#29a75a!important;border-radius:4px!important}
+.container.py-4>.alert{border-radius:5px!important}
+@media(max-width:850px){
+ .admin-content{padding:18px 13px!important}
+ .client-main-content .client-form-grid{grid-template-columns:1fr!important}
+ .client-main-content .client-form-grid textarea{grid-column:auto!important}
+}
+@media(max-width:600px){
+ .admin-content .admin-page-heading{align-items:flex-start!important;flex-direction:column!important}
+ .admin-content>.card,.admin-content form.card,.admin-content section.card{padding:13px!important}
+ .admin-content .stack{align-items:stretch!important}
+ .admin-content .stack>*{max-width:100%}
+ .client-main-content .client-welcome{align-items:flex-start!important;flex-direction:column!important}
+ .client-main-content .client-panel{padding:13px!important}
+ .wrap>.card:has(form[action*="login"]),.wrap>.card:has(form[action*="register"]){margin:18px auto!important;padding:20px!important}
+}
+
 </style>
 </head>
 <body>
