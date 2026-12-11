@@ -96,6 +96,8 @@ Route::middleware('auth')->prefix('client')->name('client.')->group(function ():
  Route::get('/wallet',[ClientPortalController::class,'wallet'])->name('wallet');
  Route::post('/wallet/deposit',[ClientPortalController::class,'deposit'])->name('wallet.deposit');
  Route::post('/wallet/pay/{invoice}',[ClientPortalController::class,'payInvoice'])->name('wallet.pay');
+ Route::get('/account',[ClientPortalController::class,'account'])->name('account');
+ Route::put('/account',[ClientPortalController::class,'updateAccount'])->name('account.update');
  Route::get('/services',[ClientPortalController::class,'services'])->name('services.index');
  Route::get('/invoices',[ClientPortalController::class,'invoices'])->name('invoices.index');
 });
