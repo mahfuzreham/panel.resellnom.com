@@ -1,23 +1,22 @@
 <?php
-
 namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
+use App\Models\{ClientDomain,SupportTicket,AffiliateProfile,WalletAccount,WalletDepositRequest,Service};
+use Illuminate\Http\{Request,RedirectResponse};
+use Illuminate\Support\Facades\{DB,Str};
 use Illuminate\View\View;
-
-class ClientPortalController extends Controller
-{
-    public function services(Request $request): View
-    {
-        return view('client.services', [
-            'services' => $request->user()->services()->with(['product', 'server'])->latest()->paginate(15),
-        ]);
-    }
-
-    public function invoices(Request $request): View
-    {
-        return view('client.invoices', [
-            'invoices' => $request->user()->invoices()->latest()->paginate(15),
-        ]);
-    }
+class ClientPortalController extends Controller {
+ public function domains(Request $r):View{return view('client.domains',['domains'=>ClientDomain::where('user_id',$r->user()->id)->latest()->paginate(20)]);}
+ public function addDomain(Request $r):RedirectResponse{$d=$r->validate(['domain'=>'required|string|max:253','registrar'=>'nullable|string|max:120','expires_at'=>'nullable|date','nameserver1'=>'nullable|string|max:253','nameserver2'=>'nullable|string|max:253']);$d['domain']=strtolower(rtrim(trim($d['domain']),'.'));abort_unless(filter_var($d['domain'],FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME),422,'Enter a valid domain name.');ClientDomain::create($d+['user_id'=>$r->user()->id,'status'=>'external']);return back()->with('status','Domain added. Registrar operations are not performed automatically.');}
+ public function updateDomain(Request $r,ClientDomain $domain):RedirectResponse{abort_unless($domain->user_id===$r->user()->id,404);$d=$r->validate(['nameserver1'=>'nullable|string|max:253','nameserver2'=>'nullable|string|max:253','auto_renew'=>'nullable|boolean']);$domain->update($d);return back()->with('status','Domain details saved. Update nameservers with your registrar too.');}
+ public function tickets(Request $r):View{return view('client.tickets.index',['tickets'=>SupportTicket::where('user_id',$r->user()->id)->latest('last_reply_at')->paginate(20)]);}
+ public function newTicket():View{return view('client.tickets.create');}
+ public function createTicket(Request $r):RedirectResponse{$d=$r->validate(['subject'=>'required|string|max:180','department'=>'required|in:General,Sales,Billing,Technical','priority'=>'required|in:low,normal,high','message'=>'required|string|min:10|max:10000']);$ticket=DB::transaction(function()use($r,$d){$t=SupportTicket::create(['user_id'=>$r->user()->id,'ticket_number'=>'RN-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),'subject'=>$d['subject'],'department'=>$d['department'],'priority'=>$d['priority'],'status'=>'open','last_reply_at'=>now()]);$t->messages()->create(['user_id'=>$r->user()->id,'message'=>$d['message']]);return $t;});return redirect()->route('client.tickets.show',$ticket)->with('status','Ticket created.');}
+ public function showTicket(Request $r,SupportTicket $ticket):View{abort_unless($ticket->user_id===$r->user()->id,404);$ticket->load('messages.user');return view('client.tickets.show',compact('ticket'));}
+ public function replyTicket(Request $r,SupportTicket $ticket):RedirectResponse{abort_unless($ticket->user_id===$r->user()->id,404);abort_if($ticket->status==='closed',422,'Ticket is closed.');$d=$r->validate(['message'=>'required|string|min:2|max:10000']);$ticket->messages()->create(['user_id'=>$r->user()->id,'message'=>$d['message']]);$ticket->update(['status'=>'customer_reply','last_reply_at'=>now()]);return back()->with('status','Reply sent.');}
+ public function affiliate(Request $r):View{$profile=AffiliateProfile::with(['referrals.user','commissions'])->where('user_id',$r->user()->id)->first();return view('client.affiliate',compact('profile'));}
+ public function joinAffiliate(Request $r):RedirectResponse{$profile=AffiliateProfile::firstOrCreate(['user_id'=>$r->user()->id],['referral_code'=>strtoupper(Str::random(10)),'status'=>'pending']);return back()->with('status',$profile->wasRecentlyCreated?'Affiliate application submitted.':'Affiliate account already exists.');}
+ public function wallet(Request $r):View{$account=WalletAccount::firstOrCreate(['user_id'=>$r->user()->id],['currency'=>$r->user()->currency?:'BDT']);return view('client.wallet',['account'=>$account,'transactions'=>$account->transactions()->latest()->paginate(20),'requests'=>WalletDepositRequest::where('user_id',$r->user()->id)->latest()->limit(10)->get()]);}
+ public function deposit(Request $r):RedirectResponse{$d=$r->validate(['amount'=>'required|numeric|min:100|max:1000000','payment_method'=>'required|in:bkash,nagad,bank','sender_account'=>'required|string|max:80','transaction_reference'=>'required|string|max:120|unique:wallet_deposit_requests,transaction_reference']);WalletDepositRequest::create($d+['user_id'=>$r->user()->id,'currency'=>$r->user()->currency?:'BDT']);return back()->with('status','Deposit request submitted; balance is credited after manual verification.');}
+ public function services(Request $r):View{return view('client.services',['services'=>Service::with(['product','server'])->where('user_id',$r->user()->id)->latest()->paginate(20)]);}
+ public function invoices(Request $r):View{return view('client.invoices',['invoices'=>$r->user()->invoices()->latest()->paginate(20)]);}
 }
