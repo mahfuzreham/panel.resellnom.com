@@ -33,8 +33,8 @@ class PaidInvoiceProvisioner
                     'server_id' => $product->server_id,
                     'domain' => $item->domain,
                     'status' => 'pending',
-                    'recurring_amount' => $product->price,
-                    'currency' => $product->currency,
+                    'recurring_amount' => $item->unit_price,
+                    'currency' => $invoice->currency,
                     'billing_cycle' => $item->billing_cycle,
                 ]
             );
