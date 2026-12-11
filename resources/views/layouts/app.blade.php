@@ -206,9 +206,9 @@
   <div class="client-side-caption">CLIENT ACCOUNT</div>
   <nav class="client-side-nav">
    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><span class="client-nav-icon">⌂</span>Client Area</a>
-   <a href="{{ route('dashboard') }}#client-services"><span class="client-nav-icon">▤</span>My Services</a>
+   <a href="{{ route('client.services.index') }}"><span class="client-nav-icon">▤</span>My Services</a>
    <a href="{{ route('products.index') }}"><span class="client-nav-icon">◎</span>Order Services</a>
-   <a href="{{ route('dashboard') }}#client-invoices"><span class="client-nav-icon">▧</span>Billing &amp; Invoices</a>
+   <a href="{{ route('client.invoices.index') }}"><span class="client-nav-icon">▧</span>Billing &amp; Invoices</a>
    <a href="{{ route('dashboard') }}"><span class="client-nav-icon">♙</span>Account Details</a>
   </nav>
   <div class="client-side-caption" style="margin-top:25px">ACCOUNT</div>
@@ -220,7 +220,7 @@
  </aside>
  <section class="client-main">
   <header class="client-topbar">
-   <div class="stack"><button type="button" class="client-mobile-menu" onclick="document.getElementById('client-shell').classList.toggle('client-sidebar-open')" aria-label="Toggle client navigation">☰</button><nav class="client-top-links" aria-label="Client shortcuts"><a href="{{ route('dashboard') }}">Home</a><a href="{{ route('products.index') }}">Services</a><a href="{{ route('products.index') }}">Domains</a><a href="{{ route('dashboard') }}#client-invoices">Billing</a></nav></div>
+   <div class="stack"><button type="button" class="client-mobile-menu" onclick="document.getElementById('client-shell').classList.toggle('client-sidebar-open')" aria-label="Toggle client navigation">☰</button><nav class="client-top-links" aria-label="Client shortcuts"><a href="{{ route('dashboard') }}">Home</a><a href="{{ route('products.index') }}">Services</a><a href="{{ route('products.index') }}">Order</a><a href="{{ route('dashboard') }}#client-invoices">Billing</a></nav></div>
    <div class="client-top-user"><span class="client-top-user-label"><strong>{{ auth()->user()->name }}</strong><br><span style="color:#64748b">Client Area</span></span><span class="client-avatar">{{ strtoupper(substr(auth()->user()->name,0,1)) }}</span><form method="post" action="{{ route('logout') }}">@csrf<button class="btn btn-sm" type="submit">Logout</button></form></div>
   </header>
   <main class="client-main-content">
