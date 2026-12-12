@@ -7,7 +7,7 @@ on:
     branches: [standalone-whmcs-platform]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -27,7 +27,16 @@ jobs:
         run: composer validate --no-check-publish
 
       - name: Resolve and install dependencies
-        run: composer update --no-interaction --prefer-dist
+        id: dependencies
+        shell: bash
+        run: |
+          if [ -f composer.lock ]; then
+            echo "created_lock=false" >> "$GITHUB_OUTPUT"
+            composer install --no-interaction --prefer-dist
+          else
+            echo "created_lock=true" >> "$GITHUB_OUTPUT"
+            composer update --no-interaction --prefer-dist
+          fi
 
       - name: Run tests
         run: php artisan test
@@ -35,3 +44,12 @@ jobs:
       - name: PHP syntax checks
         run: |
           find app bootstrap config database routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Commit initial Composer lock file
+        if: github.event_name == 'push' && steps.dependencies.outputs.created_lock == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.lock
+          git commit -m "chore: lock Composer dependencies"
+          git push

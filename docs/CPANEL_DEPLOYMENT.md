@@ -30,11 +30,7 @@ If the host does not allow a custom document root, ask the provider to configure
 2. Clone/upload this repository into /home/CPANEL_USER/resellnom-billing.
 3. Checkout branch standalone-whmcs-platform.
 4. Select PHP 8.3 in MultiPHP Manager and enable the required extensions.
-5. Generate and commit composer.lock from a PHP 8.3 development environment before production deployment:
-
-       composer update --no-interaction --prefer-dist
-       git add composer.lock
-       git commit -m "Lock production dependencies"
+5. Confirm composer.lock is present in the checked-out branch. The GitHub Actions workflow creates and commits the initial lock file after the dependency and test checks pass.
 
 6. In cPanel Terminal, install production dependencies:
 
