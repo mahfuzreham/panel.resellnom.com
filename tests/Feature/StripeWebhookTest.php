@@ -8,7 +8,6 @@ use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Stripe\Webhook;
 use Tests\TestCase;
 
 final class StripeWebhookTest extends TestCase
@@ -56,7 +55,7 @@ final class StripeWebhookTest extends TestCase
     {
         [$invoice, $transaction] = $this->stripePaymentFixture();
         $payload = $this->eventPayload($transaction, 'evt_checkout_wrong_amount', 4999);
-        $signature = Webhook::generateTestHeaderString($payload, self::WEBHOOK_SECRET);
+        $signature = $this->stripeSignature($payload);
 
         $this->sendWebhook($payload, $signature)->assertStatus(500);
 
