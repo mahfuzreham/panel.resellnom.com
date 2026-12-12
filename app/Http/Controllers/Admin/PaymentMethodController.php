@@ -26,16 +26,18 @@ class PaymentMethodController extends Controller
     {
         $this->authorizeAdmin($request);
         $data = $request->validate([
-            'adapter' => ['required','in:manual,shurjopay'],
+            'adapter' => ['required','in:manual,shurjopay,stripe'],
             'name' => ['required','string','max:150'],
             'instructions' => ['nullable','string','max:5000'],
-            'currencies' => ['required','string','max:30'],
+            'currencies' => ['required','string','max:100'],
             'sort_order' => ['nullable','integer','min:0','max:100000'],
             'status' => ['required','in:active,disabled'],
             'credentials.username' => ['required_if:adapter,shurjopay','nullable','string','max:150'],
             'credentials.password' => ['required_if:adapter,shurjopay','nullable','string','max:500'],
             'credentials.prefix' => ['required_if:adapter,shurjopay','nullable','string','max:5','regex:/^[A-Za-z0-9]+$/'],
             'credentials.environment' => ['required_if:adapter,shurjopay','nullable','in:sandbox,live'],
+            'credentials.secret_key' => ['required_if:adapter,stripe','nullable','string','max:255','starts_with:sk_test_,sk_live_'],
+            'credentials.webhook_secret' => ['required_if:adapter,stripe','nullable','string','max:255','starts_with:whsec_'],
             'credentials.customer_address' => ['nullable','string','max:255'],
             'credentials.customer_city' => ['nullable','string','max:100'],
             'credentials.customer_post_code' => ['nullable','string','max:30'],
@@ -51,15 +53,22 @@ class PaymentMethodController extends Controller
             }
         }
 
-        $credentials = $data['adapter'] === 'shurjopay' ? [
-            'username' => $data['credentials']['username'],
-            'password' => $data['credentials']['password'],
-            'prefix' => $data['credentials']['prefix'],
-            'environment' => $data['credentials']['environment'],
-            'customer_address' => $data['credentials']['customer_address'] ?? 'Bangladesh',
-            'customer_city' => $data['credentials']['customer_city'] ?? 'Dhaka',
-            'customer_post_code' => $data['credentials']['customer_post_code'] ?? '1200',
-        ] : null;
+        $credentials = match ($data['adapter']) {
+            'shurjopay' => [
+                'username' => $data['credentials']['username'],
+                'password' => $data['credentials']['password'],
+                'prefix' => $data['credentials']['prefix'],
+                'environment' => $data['credentials']['environment'],
+                'customer_address' => $data['credentials']['customer_address'] ?? 'Bangladesh',
+                'customer_city' => $data['credentials']['customer_city'] ?? 'Dhaka',
+                'customer_post_code' => $data['credentials']['customer_post_code'] ?? '1200',
+            ],
+            'stripe' => [
+                'secret_key' => $data['credentials']['secret_key'],
+                'webhook_secret' => $data['credentials']['webhook_secret'],
+            ],
+            default => null,
+        };
 
         PaymentMethod::create([
             'name' => $data['name'],

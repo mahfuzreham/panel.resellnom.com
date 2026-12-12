@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->appendToGroup('web', [EnsurePlatformInstalled::class]);
-        $middleware->validateCsrfTokens(except: ['payments/shurjopay/ipn']);
+        $middleware->validateCsrfTokens(except: ['payments/shurjopay/ipn', 'payments/stripe/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

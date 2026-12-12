@@ -3,18 +3,14 @@
   "name": "resellnom/hosting-billing-platform",
   "type": "project",
   "description": "Standalone WHMCS alternative for hosting, domains, VPS and dedicated server billing automation.",
-  "keywords": [
-    "hosting",
-    "billing",
-    "domains",
-    "whmcs-alternative"
-  ],
+  "keywords": ["hosting", "billing", "domains", "whmcs-alternative"],
   "license": "proprietary",
   "require": {
     "php": "^8.2",
     "laravel/framework": "^12.0",
     "laravel/tinker": "^2.10",
-    "ext-bcmath": "*"
+    "ext-bcmath": "*",
+    "stripe/stripe-php": "^17.5"
   },
   "require-dev": {
     "fakerphp/faker": "^1.23",
@@ -32,11 +28,7 @@
       "ResellNom\\": "app/"
     }
   },
-  "autoload-dev": {
-    "psr-4": {
-      "Tests\\": "tests/"
-    }
-  },
+  "autoload-dev": {"psr-4": {"Tests\\": "tests/"}},
   "scripts": {
     "setup": [
       "composer install",
@@ -44,42 +36,16 @@
       "@php artisan key:generate",
       "@php artisan migrate --force"
     ],
-    "dev": [
-      "Composer\\Config::disableProcessTimeout",
-      "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185\" \"php artisan serve\" \"php artisan queue:listen --tries=1\" \"php artisan pail --timeout=0\" --names=server,queue,logs"
-    ],
-    "test": [
-      "@php artisan config:clear",
-      "@php artisan test"
-    ],
-    "post-autoload-dump": [
-      "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-      "@php artisan package:discover --ansi"
-    ],
-    "post-update-cmd": [
-      "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
-    ],
-    "post-root-package-install": [
-      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
-    ],
-    "post-create-project-cmd": [
-      "@php artisan key:generate --ansi",
-      "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
-      "@php artisan migrate --graceful --ansi"
-    ]
-  },
-  "extra": {
-    "laravel": {
-      "dont-discover": []
-    }
+    "test": ["@php artisan config:clear", "@php artisan test"],
+    "post-autoload-dump": ["Illuminate\\Foundation\\ComposerScripts::postAutoloadDump", "@php artisan package:discover --ansi"],
+    "post-update-cmd": ["@php artisan vendor:publish --tag=laravel-assets --ansi --force"],
+    "post-root-package-install": ["@php -r \"file_exists('.env') || copy('.env.example', '.env');\""]
   },
   "config": {
     "optimize-autoloader": true,
     "preferred-install": "dist",
     "sort-packages": true,
-    "allow-plugins": {
-      "php-http/discovery": true
-    }
+    "allow-plugins": {"php-http/discovery": true}
   },
   "minimum-stability": "stable",
   "prefer-stable": true

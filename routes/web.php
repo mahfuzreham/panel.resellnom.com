@@ -11,6 +11,8 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ShurjoPayController;
+use App\Http\Controllers\StripeCheckoutController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/install', [InstallerController::class, 'index'])->name('install.index');
@@ -45,6 +47,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function (): v
 
 Route::get('/payments/shurjopay/return', [ShurjoPayController::class, 'callback'])->name('payments.shurjopay.callback');
 Route::post('/payments/shurjopay/ipn', [ShurjoPayController::class, 'ipn'])->name('payments.shurjopay.ipn');
+Route::post('/payments/stripe/webhook', [StripeWebhookController::class, 'handle'])->middleware('throttle:120,1')->name('payments.stripe.webhook');
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/products/{product}/order', [OrderController::class, 'create'])->name('orders.create');
@@ -52,4 +55,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/invoices/{invoice}/pay', [PaymentController::class, 'create'])->name('payments.create');
     Route::post('/invoices/{invoice}/pay', [PaymentController::class, 'store'])->name('payments.store');
     Route::post('/invoices/{invoice}/shurjopay/{paymentMethod}', [ShurjoPayController::class, 'checkout'])->name('payments.shurjopay.checkout');
+    Route::post('/invoices/{invoice}/stripe/{paymentMethod}', [StripeCheckoutController::class, 'checkout'])->name('payments.stripe.checkout');
+    Route::get('/invoices/{invoice}/stripe/return', [StripeCheckoutController::class, 'returned'])->name('payments.stripe.return');
+    Route::get('/invoices/{invoice}/stripe/cancel', [StripeCheckoutController::class, 'cancelled'])->name('payments.stripe.cancel');
 });

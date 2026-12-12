@@ -3,10 +3,18 @@
 <div class="container py-4" style="max-width:760px">
     <h1 class="h3 mb-3">Pay invoice {{ $invoice->invoice_number }}</h1>
     <div class="alert alert-info">Outstanding balance: <strong>{{ $invoice->currency }} {{ number_format((float)$invoice->total - (float)$invoice->paid_total, 2) }}</strong></div>
+    @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
     @if($methods->isEmpty())<div class="alert alert-warning">No payment methods are currently available. Please contact billing support.</div>@endif
     @foreach($methods as $method)
-        @if($method->adapter === 'shurjopay')
+        @if($method->adapter === 'stripe')
+            <form method="POST" action="{{ route('payments.stripe.checkout', [$invoice, $method]) }}" class="card card-body gap-3 mb-3">
+                @csrf
+                <h2 class="h5 mb-0">{{ $method->name }}</h2>
+                <p class="small text-secondary mb-0">Secure card payment hosted by Stripe. Your card details are entered on Stripe and are never stored by ResellNom.</p>
+                <button class="btn btn-primary">Pay securely with Stripe</button>
+            </form>
+        @elseif($method->adapter === 'shurjopay')
             <form method="POST" action="{{ route('payments.shurjopay.checkout', [$invoice, $method]) }}" class="card card-body gap-3 mb-3">
                 @csrf
                 <h2 class="h5 mb-0">{{ $method->name }}</h2>

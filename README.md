@@ -1,11 +1,12 @@
 # ResellNom Standalone Hosting & Billing Platform
 
-A Laravel 12 application intended as an independent WHMCS alternative for selling and managing shared/reseller hosting, domains, VPS, dedicated servers, SSL and configurable digital services.
+A Laravel application intended as an independent WHMCS alternative for selling and managing shared/reseller hosting, domains, VPS, dedicated servers, SSL and configurable digital services.
 
 ## Independence
 - Own application and database; no WHMCS API, database, hooks or runtime dependency.
 - Laravel authentication, Eloquent models, Blade UI, migrations and queues.
-- ShurjoPay REST adapter with sandbox/live endpoints, encrypted merchant settings, checkout redirect, return handler, IPN and server-side verification flow.
+- Provider-neutral payment adapter contract with Stripe Checkout and ShurjoPay integration.
+- Stripe Checkout uses hosted payment pages; signed webhooks are the sole source of truth for successful payment reconciliation.
 - Admin-managed SMTP, integrations and future installable addons.
 
 ## Technology
@@ -14,6 +15,7 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Responsive Blade UI
 - Laravel queues, scheduler and REST API foundation
 - BCMath for precise monetary calculations
+- Stripe PHP SDK
 
 ## Implemented foundation
 - Laravel 12 Composer project, Artisan entrypoint, bootstrap, routes and core configuration.
@@ -29,13 +31,26 @@ A Laravel 12 application intended as an independent WHMCS alternative for sellin
 - Encrypted model casts for service credentials and payment-method credentials.
 - cPanel/WHM server registry with encrypted API tokens and connection testing.
 - Paid-invoice automatic cPanel provisioning for Shared/Reseller Hosting products: server/package mapping, customer domain capture, queued account creation, retry/backoff, duplicate-domain checks, encrypted service credentials and owner-only cPanel login details on the dashboard.
-- ShurjoPay sandbox method is auto-seeded with the official public test credentials; checkout and server-side verification flow are implemented. Live credentials are not enabled.
-- Laravel deployment/setup guide.
+- ShurjoPay sandbox/live adapter, checkout and server-side verification flow.
+- Stripe Checkout adapter for one-time invoice payments, encrypted secret and webhook signing secret storage, signature-verified webhook processing, amount/currency/session matching, event idempotency, invoice reconciliation and automatic paid-invoice provisioning dispatch.
+- cPanel deployment guide for `billing.resellnom.com`.
 
-## Setup
-Open `https://YOUR-DOMAIN/install` after uploading the application and pointing the domain document root to `public/`. Complete the wizard using a newly created empty MySQL/MariaDB database and create the first administrator. The installer writes `.env`, generates `APP_KEY`, runs migrations and seeders, then creates `storage/app/installed.lock` to lock itself.
+## Stripe setup
 
-See [Laravel Setup](docs/LARAVEL_SETUP.md). Use a fresh dedicated database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
+1. Run Composer install so `stripe/stripe-php` is installed.
+2. In Stripe Dashboard, create a webhook endpoint at `https://billing.resellnom.com/payments/stripe/webhook`.
+3. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, and `checkout.session.expired`.
+4. Add Stripe Checkout in Admin → Payment methods using your secret key and endpoint signing secret. Credentials are encrypted at rest.
+5. Test in Stripe test mode before enabling live mode. The browser return URL never marks an invoice paid; only a verified webhook can do that.
+
+Stripe currencies depend on the country and capabilities of your Stripe account. Confirm supported currencies in Stripe Dashboard before enabling a currency. The current adapter handles one-time invoice payments; subscriptions and automatic recurring billing remain future work.
+
+## Setup and deployment
+
+See [cPanel Deployment](docs/CPANEL_DEPLOYMENT.md) and [Laravel Setup](docs/LARAVEL_SETUP.md).
+
+Use a fresh, dedicated MySQL/MariaDB database for this Laravel schema. Do not run the legacy native-PHP SQL schema or migration files against it.
 
 ## Development status
-This is still an early application scaffold, not a production-ready WHMCS replacement. Composer installation, migrations, PHP linting, automated tests, browser tests and deployment have **not** been run in this environment. ShurjoPay sandbox credentials and an active test method are seeded automatically; no sandbox payment has yet been executed from this environment. Live credentials are not enabled; bKash/Nagad/SSLCommerz integrations remain outstanding. Do not enable production collection until sandbox verification is complete. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI and production hardening remain outstanding.
+
+Stripe Checkout source and webhook reconciliation have been committed but have not been executed against a Stripe test account in this environment. Composer installation, PHP linting, migrations, automated tests, browser tests and deployment have not been run here. Complete the staging checklist before production collection. Recurring billing, registrar adapters, addon manager, support desk, granular roles/permissions, SMTP settings UI, refunds and production hardening remain outstanding.
