@@ -29,6 +29,9 @@ jobs:
       - name: Install locked dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Prepare isolated test environment
+        run: cp .env.example .env
+
       - name: Run unit and feature tests
         run: php artisan test
 
