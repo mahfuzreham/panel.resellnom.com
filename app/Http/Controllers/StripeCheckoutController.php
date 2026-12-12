@@ -19,6 +19,9 @@ final class StripeCheckoutController extends Controller
         abort_unless($invoice->user_id === $request->user()->id, 404);
         abort_unless($paymentMethod->adapter === 'stripe' && $paymentMethod->status === 'active', 404);
 
+        $currencies = $paymentMethod->currencies;
+        abort_unless(is_array($currencies) && in_array(strtoupper($invoice->currency), array_map('strtoupper', $currencies), true), 422, 'This Stripe payment method is not enabled for the invoice currency.');
+
         $transaction = DB::transaction(function () use ($request, $invoice, $paymentMethod): Transaction {
             $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
             abort_unless(in_array($locked->status, ['unpaid', 'partially_paid', 'overdue'], true), 422);
@@ -26,13 +29,12 @@ final class StripeCheckoutController extends Controller
             abort_if(bccomp($remaining, '0.00', 2) <= 0, 422, 'This invoice has no outstanding balance.');
 
             $existing = Transaction::where('invoice_id', $locked->id)
-                ->where('payment_method_id', $paymentMethod->id)
                 ->where('status', 'pending')
-                ->whereNotNull('gateway_reference')
                 ->latest('id')
                 ->first();
 
             if ($existing) {
+                abort_unless($existing->source === 'gateway' && $existing->payment_method_id === $paymentMethod->id, 409, 'Another payment is already awaiting verification for this invoice.');
                 return $existing;
             }
 
@@ -51,14 +53,57 @@ final class StripeCheckoutController extends Controller
         });
 
         try {
+            $gateway = $gateways->forMethod($paymentMethod);
+
             if ($transaction->gateway_reference) {
-                // Do not create another provider session for a previously initialized transaction.
-                // The customer can safely restart from the invoice page if the original session expires.
-                throw new \RuntimeException('A Stripe checkout is already pending for this invoice. Please wait for its result or contact billing support.');
+                if (! method_exists($gateway, 'resumeCheckout')) {
+                    throw new \RuntimeException('This gateway cannot resume an existing payment session.');
+                }
+
+                $resume = $gateway->resumeCheckout($transaction, $paymentMethod);
+                if ($resume['status'] === 'open' && is_string($resume['url'])) {
+                    return redirect()->away($resume['url']);
+                }
+
+                if ($resume['status'] === 'complete') {
+                    return redirect()->route('payments.create', $invoice)
+                        ->with('status', 'Stripe has completed this checkout. Your invoice will update when its signed webhook is received.');
+                }
+
+                $transaction->update([
+                    'status' => 'failed',
+                    'verified_at' => now(),
+                    'notes' => 'Previous Stripe Checkout session expired.',
+                ]);
+
+                $transaction = DB::transaction(function () use ($request, $invoice, $paymentMethod): Transaction {
+                    $locked = Invoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+                    abort_unless(in_array($locked->status, ['unpaid', 'partially_paid', 'overdue'], true), 422);
+                    $remaining = bcsub((string) $locked->total, (string) $locked->paid_total, 2);
+                    abort_if(bccomp($remaining, '0.00', 2) <= 0, 422, 'This invoice has no outstanding balance.');
+
+                    $otherPending = Transaction::where('invoice_id', $locked->id)
+                        ->where('status', 'pending')->exists();
+                    abort_if($otherPending, 409, 'Another payment attempt is still pending.');
+
+                    return Transaction::create([
+                        'user_id' => $request->user()->id,
+                        'invoice_id' => $locked->id,
+                        'payment_method_id' => $paymentMethod->id,
+                        'transaction_id' => 'RNSTR'.now()->format('ymd').Str::upper(Str::random(12)),
+                        'amount' => $remaining,
+                        'currency' => $locked->currency,
+                        'status' => 'pending',
+                        'source' => 'gateway',
+                        'idempotency_key' => (string) Str::uuid(),
+                        'notes' => 'Stripe Checkout retry',
+                    ]);
+                });
             }
 
-            $checkout = $gateways->forMethod($paymentMethod)->createCheckout($transaction, $paymentMethod);
+            $checkout = $gateway->createCheckout($transaction, $paymentMethod);
             abort_unless($checkout->providerReference && $checkout->redirectUrl, 502, 'Stripe did not return a valid Checkout session.');
+            abort_unless(str_starts_with($checkout->redirectUrl, 'https://checkout.stripe.com/'), 502, 'Stripe returned an unexpected checkout host.');
             $transaction->update(['gateway_reference' => $checkout->providerReference]);
 
             return redirect()->away($checkout->redirectUrl);

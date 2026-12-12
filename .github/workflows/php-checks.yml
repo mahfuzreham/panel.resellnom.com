@@ -1,0 +1,37 @@
+name: PHP checks
+
+on:
+  push:
+    branches: [standalone-whmcs-platform]
+  pull_request:
+    branches: [standalone-whmcs-platform]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, mbstring, pdo_mysql
+          coverage: none
+
+      - name: Validate Composer manifest
+        run: composer validate --no-check-publish
+
+      - name: Resolve and install dependencies
+        run: composer update --no-interaction --prefer-dist
+
+      - name: Run tests
+        run: php artisan test
+
+      - name: PHP syntax checks
+        run: |
+          find app bootstrap config database routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l

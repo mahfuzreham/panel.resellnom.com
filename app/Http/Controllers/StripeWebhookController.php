@@ -29,14 +29,14 @@ final class StripeWebhookController extends Controller
             $secret = is_array($credentials) ? ($credentials['webhook_secret'] ?? null) : null;
             $apiSecret = is_array($credentials) ? ($credentials['secret_key'] ?? null) : null;
             if (! is_string($secret) || ! str_starts_with($secret, 'whsec_')
-                || ! is_string($apiSecret) || ! str_starts_with($apiSecret, 'sk_')) {
+                || ! is_string($apiSecret) || ! preg_match('/^sk_(test|live)_[A-Za-z0-9]+$/', $apiSecret)) {
                 continue;
             }
 
             try {
                 $candidate = Webhook::constructEvent($request->getContent(), $signature, $secret);
                 if ((bool) $candidate->livemode !== str_starts_with($apiSecret, 'sk_live_')) {
-                    return response('Stripe mode does not match configured API key', 400);
+                    continue;
                 }
                 $event = $candidate;
                 $matchedMethod = $method;
@@ -49,17 +49,15 @@ final class StripeWebhookController extends Controller
         }
 
         if (! $event || ! $matchedMethod) {
-            return response('Invalid Stripe signature', 400);
+            return response('Invalid Stripe signature or mode', 400);
         }
 
-        $supported = [
+        if (! in_array($event->type, [
             'checkout.session.completed',
             'checkout.session.async_payment_succeeded',
             'checkout.session.async_payment_failed',
             'checkout.session.expired',
-        ];
-
-        if (! in_array($event->type, $supported, true)) {
+        ], true)) {
             return response('Event ignored', 200);
         }
 
@@ -77,12 +75,8 @@ final class StripeWebhookController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                if (! $transaction) {
-                    throw new \RuntimeException('Stripe transaction not found.');
-                }
-
-                if ($transaction->gateway_reference !== $session->id) {
-                    throw new \RuntimeException('Stripe Checkout session does not match the pending transaction.');
+                if (! $transaction || $transaction->gateway_reference !== $session->id) {
+                    throw new \RuntimeException('Stripe transaction or Checkout session could not be matched.');
                 }
 
                 $inserted = DB::table('stripe_webhook_events')->insertOrIgnore([
@@ -94,15 +88,16 @@ final class StripeWebhookController extends Controller
                     'updated_at' => now(),
                 ]);
 
+                // If payment committed but dispatch failed, Stripe's retry can safely retry provisioning.
                 if ($inserted === 0) {
-                    return null;
+                    return $transaction->status === 'completed' ? (int) $transaction->invoice_id : null;
                 }
 
                 if ($transaction->status === 'completed') {
                     return (int) $transaction->invoice_id;
                 }
 
-                if ($event->type === 'checkout.session.expired' || $event->type === 'checkout.session.async_payment_failed') {
+                if (in_array($event->type, ['checkout.session.expired', 'checkout.session.async_payment_failed'], true)) {
                     if ($transaction->status === 'pending') {
                         $transaction->update(['status' => 'failed', 'verified_at' => now()]);
                     }
@@ -116,17 +111,15 @@ final class StripeWebhookController extends Controller
                 $invoice = Invoice::whereKey($transaction->invoice_id)->lockForUpdate()->firstOrFail();
                 $currency = strtoupper((string) ($session->currency ?? ''));
                 $expectedCurrency = strtoupper((string) $transaction->currency);
-                $exponent = in_array(strtolower($expectedCurrency), ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','ugx','vnd','vuv','xaf','xof','xpf'], true)
-                    ? 0
-                    : (in_array(strtolower($expectedCurrency), ['bhd','jod','kwd','omr','tnd'], true) ? 3 : 2);
+                $zeroDecimal = ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','ugx','vnd','vuv','xaf','xof','xpf'];
+                $threeDecimal = ['bhd','jod','kwd','omr','tnd'];
 
-                if ($exponent === 0 && bccomp((string) $transaction->amount, bcadd((string) $transaction->amount, '0', 0), 2) !== 0) {
-                    throw new \RuntimeException('Fractional amounts are not valid for this zero-decimal Stripe currency.');
+                if (in_array(strtolower($expectedCurrency), $zeroDecimal, true)
+                    || in_array(strtolower($expectedCurrency), $threeDecimal, true)) {
+                    throw new \RuntimeException('This currency precision is not supported by the platform invoice schema.');
                 }
 
-                $multiplier = $exponent === 0 ? '1' : ($exponent === 3 ? '1000' : '100');
-                $expectedMinor = (int) bcmul((string) $transaction->amount, $multiplier, 0);
-
+                $expectedMinor = (int) bcmul((string) $transaction->amount, '100', 0);
                 if ($currency !== $expectedCurrency || (int) ($session->amount_total ?? -1) !== $expectedMinor) {
                     throw new \RuntimeException('Stripe payment amount or currency does not match the invoice.');
                 }

@@ -51,6 +51,10 @@ class PaymentMethodController extends Controller
             if ($data['adapter'] === 'shurjopay') {
                 abort_unless(in_array($code, ['BDT','USD'], true), 422, 'ShurjoPay supports BDT and USD only.');
             }
+            if ($data['adapter'] === 'stripe') {
+                $unsupported = ['BIF','CLP','DJF','GNF','JPY','KMF','KRW','MGA','PYG','RWF','UGX','VND','VUV','XAF','XOF','XPF','BHD','JOD','KWD','OMR','TND'];
+                abort_unless(! in_array($code, $unsupported, true), 422, 'This billing release supports two-decimal Stripe currencies only.');
+            }
         }
 
         $credentials = match ($data['adapter']) {

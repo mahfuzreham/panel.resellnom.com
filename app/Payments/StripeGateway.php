@@ -17,7 +17,7 @@ final class StripeGateway implements PaymentGateway
         $credentials = $method->credentials;
         $secret = is_array($credentials) ? ($credentials['secret_key'] ?? null) : null;
 
-        if (! is_string($secret) || ! str_starts_with($secret, 'sk_')) {
+        if (! is_string($secret) || ! preg_match('/^sk_(test|live)_[A-Za-z0-9]+$/', $secret)) {
             throw new \RuntimeException('Stripe secret key is missing or invalid.');
         }
 
@@ -28,21 +28,44 @@ final class StripeGateway implements PaymentGateway
     {
         $zeroDecimal = ['bif','clp','djf','gnf','jpy','kmf','krw','mga','pyg','rwf','ugx','vnd','vuv','xaf','xof','xpf'];
         $threeDecimal = ['bhd','jod','kwd','omr','tnd'];
-        $exponent = in_array(strtolower($currency), $zeroDecimal, true) ? 0
-            : (in_array(strtolower($currency), $threeDecimal, true) ? 3 : 2);
+        $currency = strtolower($currency);
 
-        if ($exponent === 0 && bccomp($amount, bcadd($amount, '0', 0), 2) !== 0) {
-            throw new \RuntimeException('Fractional amounts are not valid for this zero-decimal Stripe currency.');
+        // Invoice and transaction columns currently store two decimal places.
+        if (in_array($currency, $zeroDecimal, true) || in_array($currency, $threeDecimal, true)) {
+            throw new \RuntimeException('This Stripe currency precision is not supported by the current invoice schema.');
         }
 
-        $multiplier = $exponent === 0 ? '1' : ($exponent === 3 ? '1000' : '100');
-        $minor = bcmul($amount, $multiplier, 0);
+        if (! preg_match('/^[a-z]{3}$/', $currency) || ! is_numeric($amount) || bccomp($amount, '0', 2) <= 0) {
+            throw new \RuntimeException('Invoice amount or currency is invalid for Stripe Checkout.');
+        }
 
-        if (bccomp($amount, '0', 3) <= 0 || ! is_numeric($minor) || (float) $minor > 999999999) {
+        $minor = bcmul($amount, '100', 0);
+        if (! is_numeric($minor) || (float) $minor > 999999999) {
             throw new \RuntimeException('Invoice amount is outside Stripe Checkout limits.');
         }
 
         return (int) $minor;
+    }
+
+    /** @return array{status: 'open'|'complete'|'expired', url: ?string} */
+    public function resumeCheckout(Transaction $transaction, PaymentMethod $method): array
+    {
+        if (! $transaction->gateway_reference) {
+            return ['status' => 'expired', 'url' => null];
+        }
+
+        $session = $this->client($method)->checkout->sessions->retrieve($transaction->gateway_reference);
+        if (($session->metadata->transaction_id ?? null) !== (string) $transaction->id
+            || ($session->client_reference_id ?? null) !== (string) $transaction->id) {
+            throw new \RuntimeException('Existing Stripe Checkout session does not match this transaction.');
+        }
+
+        if ($session->status === 'open' && is_string($session->url)
+            && str_starts_with($session->url, 'https://checkout.stripe.com/')) {
+            return ['status' => 'open', 'url' => $session->url];
+        }
+
+        return ['status' => $session->status === 'complete' ? 'complete' : 'expired', 'url' => null];
     }
 
     public function createCheckout(Transaction $transaction, PaymentMethod $method): GatewayCheckout
@@ -83,7 +106,8 @@ final class StripeGateway implements PaymentGateway
             ]],
         ], ['idempotency_key' => (string) $transaction->idempotency_key]);
 
-        if (! is_string($session->id) || ! is_string($session->url) || ! str_starts_with($session->url, 'https://checkout.stripe.com/')) {
+        if (! is_string($session->id) || ! is_string($session->url)
+            || ! str_starts_with($session->url, 'https://checkout.stripe.com/')) {
             throw new \RuntimeException('Stripe did not return a valid hosted Checkout URL.');
         }
 

@@ -33,9 +33,11 @@ A Laravel application intended as an independent WHMCS alternative for selling a
 - Paid-invoice automatic cPanel provisioning for Shared/Reseller Hosting products: server/package mapping, customer domain capture, queued account creation, retry/backoff, duplicate-domain checks, encrypted service credentials and owner-only cPanel login details on the dashboard.
 - ShurjoPay sandbox/live adapter, checkout and server-side verification flow.
 - Stripe Checkout adapter for one-time invoice payments, encrypted secret and webhook signing secret storage, signature-verified webhook processing, amount/currency/session matching, event idempotency, invoice reconciliation and automatic paid-invoice provisioning dispatch.
-- cPanel deployment guide for `billing.resellnom.com`.
+- cPanel deployment guide for `panel.resellnom.com`.
 
 ## Stripe setup
+
+See [Stripe staging and release checklist](docs/STRIPE_TESTING.md).
 
 1. Run Composer install so `stripe/stripe-php` is installed.
 2. In Stripe Dashboard, create a webhook endpoint at `https://billing.resellnom.com/payments/stripe/webhook`.
