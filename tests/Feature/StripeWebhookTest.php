@@ -35,7 +35,7 @@ final class StripeWebhookTest extends TestCase
     {
         [$invoice, $transaction] = $this->stripePaymentFixture();
         $payload = $this->eventPayload($transaction, 'evt_checkout_paid_001', 5000);
-        $signature = Webhook::generateTestHeaderString($payload, self::WEBHOOK_SECRET);
+        $signature = $this->stripeSignature($payload);
 
         $this->sendWebhook($payload, $signature)->assertOk();
         $this->sendWebhook($payload, $signature)->assertOk();
@@ -70,6 +70,14 @@ final class StripeWebhookTest extends TestCase
             'status' => 'pending',
         ]);
         $this->assertDatabaseCount('stripe_webhook_events', 0);
+    }
+
+    private function stripeSignature(string $payload): string
+    {
+        $timestamp = time();
+        $signature = hash_hmac('sha256', $timestamp.'.'.$payload, self::WEBHOOK_SECRET);
+
+        return 't='.$timestamp.',v1='.$signature;
     }
 
     private function stripePaymentFixture(): array
