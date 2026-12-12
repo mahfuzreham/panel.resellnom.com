@@ -7,7 +7,7 @@ on:
     branches: [standalone-whmcs-platform]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -20,36 +20,18 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: bcmath, curl, mbstring, pdo_mysql
+          extensions: bcmath, curl, mbstring, pdo_mysql, sqlite, pdo_sqlite
           coverage: none
 
       - name: Validate Composer manifest
         run: composer validate --no-check-publish
 
-      - name: Resolve and install dependencies
-        id: dependencies
-        shell: bash
-        run: |
-          if [ -f composer.lock ]; then
-            echo "created_lock=false" >> "$GITHUB_OUTPUT"
-            composer install --no-interaction --prefer-dist
-          else
-            echo "created_lock=true" >> "$GITHUB_OUTPUT"
-            composer update --no-interaction --prefer-dist
-          fi
+      - name: Install locked dependencies
+        run: composer install --no-interaction --prefer-dist
 
-      - name: Run tests
+      - name: Run unit and feature tests
         run: php artisan test
 
       - name: PHP syntax checks
         run: |
           find app bootstrap config database routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
-
-      - name: Commit initial Composer lock file
-        if: github.event_name == 'push' && steps.dependencies.outputs.created_lock == 'true'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add composer.lock
-          git commit -m "chore: lock Composer dependencies"
-          git push
