@@ -38,3 +38,40 @@ jobs:
       - name: PHP syntax checks
         run: |
           find app bootstrap config database routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  cpanel-package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, mbstring, pdo_mysql
+          coverage: none
+
+      - name: Prepare production environment
+        run: |
+          cp .env.example .env
+          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app bootstrap/cache
+
+      - name: Build cPanel release archive
+        run: |
+          zip -r resellnom-cpanel-release.zip . \
+            -x './.git/*' './.github/*' './tests/*' './docs/*' \
+               './.phpunit.cache/*' './.env' './vendor/bin/*' \
+               './storage/logs/*' './storage/framework/cache/data/*' \
+               './storage/framework/sessions/*' './storage/framework/views/*' \
+               './storage/app/installed.lock'
+
+      - name: Upload cPanel release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: resellnom-cpanel-release
+          path: resellnom-cpanel-release.zip
+          if-no-files-found: error
+          retention-days: 14
