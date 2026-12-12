@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Http\\Middleware\\EnsurePlatformInstalled;
-use App\\Models\\Invoice;
-use App\\Models\\PaymentMethod;
-use App\\Models\\Transaction;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Stripe\\Webhook;
-use Tests\\TestCase;
+use App\Http\Middleware\EnsurePlatformInstalled;
+use App\Models\Invoice;
+use App\Models\PaymentMethod;
+use App\Models\Transaction;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Stripe\Webhook;
+use Tests\TestCase;
 
 final class StripeWebhookTest extends TestCase
 {
@@ -28,8 +28,7 @@ final class StripeWebhookTest extends TestCase
 
     public function test_missing_signature_is_rejected(): void
     {
-        $this->post('/payments/stripe/webhook')
-            ->assertBadRequest();
+        $this->post('/payments/stripe/webhook')->assertBadRequest();
     }
 
     public function test_signed_payment_completes_invoice_once_when_event_is_replayed(): void
